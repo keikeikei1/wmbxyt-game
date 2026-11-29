@@ -1,606 +1,361 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>小飞机大战 · wmbxyt.cc.cd</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#070d1b">
+<meta name="description" content="星际突围：一款触控操作、自动开火、随机升级的竖屏弹幕射击小游戏。">
+<title>星际突围 · SKYBREAK</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: linear-gradient(180deg, #0b1026 0%, #131b3d 55%, #1c2450 100%);
-    min-height: 100vh; min-height: 100dvh;
-    display: flex; flex-direction: column; align-items: center;
-    padding: 12px 10px 20px; color: #eaf0ff; user-select: none; overflow-x: hidden;
-  }
-  header { text-align: center; margin-bottom: 8px; }
-  h1 { font-size: 26px; letter-spacing: 3px; color: #ffd166; text-shadow: 0 0 14px rgba(255, 209, 102, .45); }
-  .sub { font-size: 12px; color: #9aa8d8; margin-top: 3px; }
-  .hud {
-    width: 100%; max-width: 420px; display: flex; gap: 8px; margin: 10px 0 8px;
-  }
-  .stat {
-    flex: 1; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
-    border-radius: 12px; padding: 6px 2px; text-align: center;
-  }
-  .stat .label { font-size: 11px; color: #9aa8d8; }
-  .stat .value { font-size: 20px; font-weight: bold; color: #fff; line-height: 1.25; }
-  .stat .value.gold { color: #ffd166; }
-  .stat .value.red { color: #ff6b6b; }
-  #gameWrap {
-    position: relative; width: 100%; max-width: 420px;
-    border-radius: 16px; overflow: hidden;
-    border: 1px solid rgba(255,255,255,.16);
-    box-shadow: 0 10px 34px rgba(0,0,0,.5);
-    touch-action: none;
-  }
-  canvas { display: block; width: 100%; height: auto; background: #0b1026; }
-  .banner {
-    position: absolute; left: 0; right: 0; top: 38%; text-align: center;
-    font-size: 30px; font-weight: bold; color: #ffd166; letter-spacing: 4px;
-    text-shadow: 0 0 18px rgba(255, 209, 102, .7); pointer-events: none;
-    opacity: 0; transition: opacity .3s;
-  }
-  .banner.show { opacity: 1; }
-  .overlay {
-    position: absolute; inset: 0; background: rgba(8, 12, 32, .72);
-    display: flex; align-items: center; justify-content: center; z-index: 5;
-  }
-  .overlay.hide { display: none; }
-  .card {
-    background: #141b3d; border: 1px solid rgba(255,255,255,.18); border-radius: 20px;
-    padding: 26px 22px; text-align: center; max-width: 300px; width: 88%;
-    box-shadow: 0 12px 40px rgba(0,0,0,.5);
-  }
-  .card h2 { font-size: 24px; color: #ffd166; margin-bottom: 8px; }
-  .card p { font-size: 13px; color: #b9c4ea; line-height: 1.8; margin-bottom: 14px; }
-  .card .final { font-size: 40px; font-weight: bold; color: #fff; }
-  .card .best-line { font-size: 13px; color: #ffd166; margin: 4px 0 16px; }
-  .btn {
-    border: none; border-radius: 999px; padding: 12px 32px; font-size: 17px; font-weight: bold;
-    background: #ff8c42; color: #fff; cursor: pointer; letter-spacing: 2px;
-    box-shadow: 0 4px 0 #d96a1e, 0 6px 14px rgba(0,0,0,.35);
-  }
-  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #d96a1e; }
-  .btn.blue { background: #4a7dff; box-shadow: 0 4px 0 #2f56c4, 0 6px 14px rgba(0,0,0,.35); }
-  .btn.blue:active { box-shadow: 0 1px 0 #2f56c4; }
-  .upgrades {
-    width: 100%; max-width: 420px; margin-top: 10px;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-  }
-  .up {
-    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
-    border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer;
-  }
-  .up:active { transform: scale(.95); }
-  .up .ico { font-size: 20px; line-height: 1; }
-  .up .nm { font-size: 12px; color: #dfe6ff; margin-top: 3px; }
-  .up .lv { font-size: 11px; color: #ffd166; }
-  .up .cost { font-size: 11px; color: #9aa8d8; }
-  .up.max .cost { color: #7ee081; }
-  .up.cant { opacity: .45; }
-  .row { width: 100%; max-width: 420px; display: flex; gap: 8px; margin-top: 10px; }
-  .row .btn { flex: 1; padding: 11px 0; font-size: 15px; }
-  .tips { margin-top: 12px; font-size: 12px; color: #8b98c9; text-align: center; line-height: 1.9; }
-  footer { margin-top: auto; padding-top: 18px; font-size: 12px; color: rgba(255,255,255,.45); text-align: center; }
-  .mute {
-    position: fixed; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%;
-    border: none; background: rgba(255,255,255,.12); color: #fff; font-size: 18px; cursor: pointer; z-index: 20;
-  }
+:root{color-scheme:dark;--bg:#070d1b;--panel:rgba(12,23,43,.92);--line:rgba(127,190,255,.2);--cyan:#62e7ff;--gold:#ffd77b;--muted:#91a8c7;--pink:#ff6d9e;--green:#79f0be}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050916;font-family:"Courier New",ui-monospace,monospace;color:#f2f7ff;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{height:100dvh;min-height:100%;width:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 10%,#152b49 0,#091326 42%,#050a14 100%);}
+#gameShell{position:relative;touch-action:none;width:min(100vw,56dvh,560px);height:min(100dvh,178.6vw,920px);aspect-ratio: .6;overflow:hidden;background:#071225;box-shadow:0 0 70px #0a2a4a80;border-left:1px solid #203858;border-right:1px solid #203858;isolation:isolate}
+canvas{display:block;width:100%;height:100%;touch-action:none;}
+#topHud{position:absolute;z-index:3;top:env(safe-area-inset-top,8px);left:0;right:0;padding:12px 14px 0;pointer-events:none;display:none}
+.hudRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hudPill{background:rgba(5,14,29,.72);border:1px solid rgba(135,191,255,.2);border-radius:12px;padding:7px 10px;backdrop-filter:blur(8px);font-size:11px;color:#b8cce7;min-width:72px}
+.hudPill b{display:block;color:#f3f8ff;font-size:15px;letter-spacing:.3px}
+.hudLabel{font-size:9px;color:#7896bd;letter-spacing:1.2px;text-transform:uppercase}
+#healthWrap{margin-top:9px;height:6px;border-radius:10px;background:#1b2b43;overflow:hidden;border:1px solid #334b69}
+#healthFill{height:100%;width:100%;background:linear-gradient(90deg,#4de2a6,#b7f879);box-shadow:0 0 12px #50edb5;transition:width .12s}
+#xpWrap{margin-top:5px;height:4px;border-radius:8px;background:#1b2b43;overflow:hidden}
+#xpFill{height:100%;width:0;background:linear-gradient(90deg,#55bfff,#9f8bff);box-shadow:0 0 10px #68baff}
+#hudActions{position:absolute;top:calc(env(safe-area-inset-top,8px) + 88px);right:14px;display:flex;gap:7px;pointer-events:auto}
+.hudBtn{width:34px;height:34px;border-radius:11px;background:#0b1a30d9;border:1px solid #54749c66;color:#cde5ff;font-size:14px;backdrop-filter:blur(8px)}
+#bossHud{display:none;margin-top:9px;text-align:center}
+#bossHud strong{font-size:10px;letter-spacing:2px;color:#ff86ad}
+#bossBar{height:6px;background:#381c35;border-radius:8px;margin-top:4px;overflow:hidden}
+#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff597c,#ffbd81);box-shadow:0 0 10px #ff638a}
+#overlay{position:absolute;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;padding:24px 18px;background:linear-gradient(180deg,rgba(4,9,19,.24),rgba(4,9,19,.78));}
+.panel{width:100%;max-height:94%;overflow:auto;border:1px solid rgba(123,184,255,.23);background:linear-gradient(155deg,rgba(17,34,60,.96),rgba(7,16,31,.97));border-radius:23px;padding:22px 19px;box-shadow:0 22px 80px #0009,inset 0 1px #ffffff0c;backdrop-filter:blur(14px);scrollbar-width:thin;scrollbar-color:#36577c transparent}
+.brand{text-align:center;margin-bottom:16px}
+.brandMark{width:66px;height:66px;margin:0 auto 10px;border-radius:21px;background:linear-gradient(145deg,#1d5273,#172449);border:1px solid #6bdfff66;display:grid;place-items:center;box-shadow:0 0 36px #36caff30;font-size:34px;transform:rotate(-4deg)}
+.eyebrow{font-size:9px;letter-spacing:3px;color:#72dfff;font-weight:800}
+h1{font-size:32px;letter-spacing:2px;margin:4px 0 1px;line-height:1.1;text-shadow:0 0 20px #53caff55}
+.subTitle{color:#91a8c7;font-size:11px;letter-spacing:3px}
+.tagline{text-align:center;color:#bdcde1;font-size:12px;line-height:1.7;margin:14px 4px 17px}
+.primary,.secondary,.ghost{width:100%;border-radius:13px;padding:13px 15px;font-weight:800;letter-spacing:1px;transition:transform .12s,filter .12s}
+.primary{background:linear-gradient(100deg,#38bde9,#648bff);color:#051526;box-shadow:0 7px 24px #3b9eee33}
+.secondary{background:linear-gradient(100deg,#203c5d,#1b3150);border:1px solid #6fa9d555;color:#d9edff}
+.ghost{background:transparent;border:1px solid #52739766;color:#a9c4e3}
+.primary:active,.secondary:active,.ghost:active,.upgradeCard:active{transform:scale(.98);filter:brightness(1.15)}
+.buttonRow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+.miniStats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:17px 0 13px}
+.statBox{padding:10px 7px;border:1px solid #6c91b733;border-radius:12px;background:#0b1a2c99;text-align:center}
+.statBox b{display:block;font-size:17px;color:#f2f8ff}.statBox span{display:block;font-size:9px;color:#7896b8;letter-spacing:1px;margin-top:2px}
+.sectionTitle{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px;color:#e8f4ff;font-weight:900;letter-spacing:1px;font-size:14px}
+.sectionTitle small{font-size:10px;color:#7f9cbe;font-weight:500;letter-spacing:0}
+.upgradeList{display:grid;gap:9px}
+.upgradeCard{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;text-align:left;padding:11px;border-radius:14px;background:linear-gradient(110deg,#112641,#0b1b30);border:1px solid #6da4d52b;min-height:68px}
+.upgradeIcon{width:42px;height:42px;border-radius:12px;background:#193e5d;display:grid;place-items:center;font-size:21px;border:1px solid #71dfff44}
+.upgradeCard b{display:block;font-size:12px}.upgradeCard p{font-size:10px;color:#89a4c4;margin:4px 0 0;line-height:1.4}.upgradeCost{font-size:11px;color:#ffd982;font-weight:800;white-space:nowrap}
+.upgradeCard:disabled{opacity:.42;filter:grayscale(.6);cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#102944;border:1px solid #76baff2b;border-radius:20px;color:#b6d6f8;padding:5px 9px;font-size:10px}
+.tip{border:1px dashed #5579a54d;background:#0b1b30a8;color:#8fa9c8;border-radius:12px;padding:10px 11px;font-size:10px;line-height:1.7;margin-top:13px}
+.choiceGrid{display:grid;gap:10px;margin-top:13px}
+.choiceCard{position:relative;text-align:left;border-radius:16px;padding:14px;background:linear-gradient(140deg,#153454,#0c2039);border:1px solid #6bbdff55;min-height:105px;box-shadow:inset 0 1px #ffffff0b}
+.choiceCard .rarity{font-size:8px;letter-spacing:1.4px;color:#70dfff;font-weight:900}
+.choiceCard h3{font-size:14px;margin:6px 0 4px}.choiceCard p{font-size:10px;line-height:1.5;color:#a2bad5;margin:0 0 0 0}.choiceCard .bigIcon{position:absolute;right:14px;top:13px;font-size:25px;filter:drop-shadow(0 0 9px #68dfff65)}
+.resultTitle{text-align:center;font-size:25px;margin:3px 0 4px}.resultSub{text-align:center;color:#91a9c7;font-size:11px;margin-bottom:14px}
+.resultGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:15px 0}.resultGrid .statBox b{font-size:20px}
+#toast{position:absolute;z-index:9;left:50%;top:25%;transform:translate(-50%,-10px);background:#07182beF;border:1px solid #71dfff66;color:#e8f8ff;border-radius:30px;padding:9px 15px;font-size:11px;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;box-shadow:0 8px 30px #0008}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#bottomHint{position:absolute;z-index:2;bottom:calc(env(safe-area-inset-bottom,8px) + 13px);left:0;right:0;text-align:center;color:#a1c4e4a8;font-size:10px;letter-spacing:1px;pointer-events:none;display:none;text-shadow:0 2px 8px #000}
+@media(min-width:600px){#gameShell{border-radius:22px;height:min(96dvh,900px)}.panel{padding:25px 22px}}
+@media(max-height:680px){.panel{padding:16px}.brandMark{width:50px;height:50px;font-size:26px}.brand{margin-bottom:8px}h1{font-size:27px}.tagline{margin:9px 4px 12px}.miniStats{margin:12px 0 9px}.upgradeCard{min-height:59px;padding:8px}.upgradeIcon{width:36px;height:36px}}
+
+/* === SKYBREAK / 16-bit arcade visual pass === */
+:root{color-scheme:dark;--bg:#070b18;--panel:#101b31;--line:#385277;--cyan:#63d9ff;--gold:#ffc84a;--muted:#9caec7;--pink:#ff657c;--green:#78e3a0}
+html,body{background:#050916;color:#f4f1e8;font-family:"Courier New",ui-monospace,monospace;}
+#app{background:#050916;}
+#gameShell{background:#070c1c;border:3px solid #293d5b;box-shadow:0 0 0 3px #0b1428,0 14px 48px #000;}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
+#topHud{padding:10px 11px 0;}
+.hudPill{background:#0b1326;border:2px solid #334867;border-radius:2px;padding:6px 8px;backdrop-filter:none;box-shadow:inset 0 -3px #050a15;font-family:"Courier New",monospace;color:#d7e4f2;}
+.hudPill b{color:#fff4da;font-size:15px;letter-spacing:1px;}
+.hudLabel{color:#79d8fa;letter-spacing:1.4px;font-weight:700;}
+#healthWrap,#xpWrap,#bossBar{border-radius:0;border:1px solid #435979;background:#17233b;}
+#healthFill{background:repeating-linear-gradient(90deg,#f1b94d 0 12px,#e58a3c 12px 14px);box-shadow:none;transition:width .12s;}
+#xpFill{background:repeating-linear-gradient(90deg,#51d7ff 0 10px,#8a82ff 10px 12px);box-shadow:none;}
+#bossHud strong{color:#ff7a70;font-family:inherit;}
+#bossFill{background:repeating-linear-gradient(90deg,#ff5e62 0 12px,#ffb04b 12px 14px);box-shadow:none;}
+#hudActions{top:calc(env(safe-area-inset-top,8px) + 87px);right:11px;}
+.hudBtn{width:34px;height:34px;border-radius:2px;background:#101b31;border:2px solid #456080;color:#f5d27a;backdrop-filter:none;box-shadow:0 3px 0 #050a15;}
+#overlay{background:rgba(3,7,17,.78);padding:20px 15px;}
+.panel{border:3px solid #435b7b;border-radius:3px;background:linear-gradient(180deg,#172744 0%,#0b1428 100%);padding:19px 16px;box-shadow:0 0 0 3px #080f20,8px 9px 0 #02050d;backdrop-filter:none;scrollbar-color:#516b91 transparent;}
+.brand{margin-bottom:14px;}
+.brandMark{width:58px;height:58px;border-radius:3px;background:#173b58;border:3px solid #70d8f4;display:grid;place-items:center;box-shadow:4px 4px 0 #060d1d;font-size:30px;transform:none;color:#ffd36a;}
+.eyebrow{color:#78dcff;font-family:inherit;font-size:9px;letter-spacing:2px;font-weight:900;}
+h1{font-family:Impact,"Arial Black","Courier New",monospace;color:#f7f0d9;font-size:34px;letter-spacing:3px;text-shadow:3px 3px 0 #a8464d;margin:5px 0 2px;}
+.subTitle{color:#8ec2dc;font-family:inherit;letter-spacing:3px;}
+.tagline{color:#d0d9e6;}
+.primary,.secondary,.ghost{border-radius:2px;font-family:inherit;letter-spacing:1px;font-weight:900;transition:transform .08s,filter .08s;box-shadow:0 4px 0 #030711;}
+.primary{background:#edb64c;color:#241a18;border:2px solid #ffe08a;box-shadow:0 4px 0 #86562e;}
+.secondary{background:#21466a;border:2px solid #5ba8cb;color:#e5f5ff;box-shadow:0 4px 0 #10263d;}
+.ghost{background:#111e34;border:2px solid #58708e;color:#d8e7f4;box-shadow:0 4px 0 #050a14;}
+.primary:active,.secondary:active,.ghost:active,.upgradeCard:active{transform:translateY(3px);filter:brightness(1.12);box-shadow:0 1px 0 #030711;}
+.buttonRow{gap:10px;}
+.miniStats{gap:6px;}
+.statBox{border:2px solid #344c6c;border-radius:2px;background:#091327;padding:9px 6px;box-shadow:inset 0 -3px #050a14;}
+.statBox b{color:#ffd36f;font-family:inherit;}
+.statBox span{color:#91acc7;font-family:inherit;letter-spacing:.6px;}
+.sectionTitle{font-family:inherit;color:#f5e9ca;}
+.sectionTitle small{color:#9cb2ca;}
+.upgradeList{gap:8px;}
+.upgradeCard{border:2px solid #344f70;border-radius:2px;background:#101f38;box-shadow:inset 0 -3px #07101e;}
+.upgradeIcon{border:2px solid #4d7b9b;border-radius:2px;background:#173b56;}
+.upgradeCost{color:#ffd36f;}
+.chip{border:1px solid #527697;border-radius:2px;background:#132a43;color:#c2e6f6;}
+.tip{border:1px dashed #526b8a;border-radius:2px;background:#081327;color:#b3c2d5;}
+.choiceGrid{gap:8px;}
+.choiceCard{border:2px solid #5d83a7;border-radius:2px;background:linear-gradient(180deg,#19395a,#0d1d36);box-shadow:0 3px 0 #050a14;}
+.choiceCard .rarity{color:#72dcff;}
+.choiceCard h3{color:#fff0c8;}
+.choiceCard p{color:#c1d1e1;}
+.choiceCard .bigIcon{filter:none;}
+.resultTitle{color:#ffe4a0;font-family:inherit;}
+#toast{border:2px solid #e0b456;border-radius:2px;background:#101a2c;color:#fff0c7;font-family:inherit;box-shadow:4px 4px 0 #030711;}
+#bottomHint{color:#d0c9ac;font-family:inherit;text-shadow:2px 2px #000;}
+@media(min-width:600px){#gameShell{border-radius:3px;}}
+
 </style>
 </head>
 <body>
-<button class="mute" id="muteBtn">🔊</button>
-<header>
-  <h1>小飞机大战</h1>
-  <div class="sub">打爆敌机 · 捡金币 · 升级火力</div>
-</header>
-
-<div class="hud">
-  <div class="stat"><div class="label">分数</div><div class="value" id="score">0</div></div>
-  <div class="stat"><div class="label">第几波</div><div class="value" id="wave">1</div></div>
-  <div class="stat"><div class="label">金币</div><div class="value gold" id="coins">0</div></div>
-  <div class="stat"><div class="label">生命</div><div class="value red" id="hp">❤❤❤</div></div>
-</div>
-
-<div id="gameWrap">
-  <canvas id="game" width="420" height="560"></canvas>
-  <div class="banner" id="banner"></div>
-  <div class="overlay" id="startOverlay">
-    <div class="card">
-      <h2>小飞机大战</h2>
-      <p>手指拖动小飞机移动，自动开火<br>打爆敌机捡金币，下方升级火力<br>别让敌机子弹和撞击打中你</p>
-      <button class="btn" id="startBtn">开始出击</button>
-    </div>
+<div id="app">
+ <div id="gameShell">
+  <canvas id="game" width="480" height="800" aria-label="星际突围游戏画面"></canvas>
+  <div id="topHud">
+   <div class="hudRow">
+    <div class="hudPill"><span class="hudLabel">WAVE</span><b id="waveText">01</b></div>
+    <div class="hudPill" style="text-align:center"><span class="hudLabel">ELIMINATED</span><b id="killText">0</b></div>
+    <div class="hudPill" style="text-align:right"><span class="hudLabel">SCRAP</span><b id="scrapText">0</b></div>
+   </div>
+   <div id="healthWrap"><div id="healthFill"></div></div>
+   <div id="xpWrap"><div id="xpFill"></div></div>
+   <div id="bossHud"><strong id="bossName">DREADNOUGHT · BOSS</strong><div id="bossBar"><div id="bossFill"></div></div></div>
   </div>
-  <div class="overlay hide" id="overOverlay">
-    <div class="card">
-      <h2>飞机坠毁了</h2>
-      <div class="final" id="finalScore">0</div>
-      <div class="best-line" id="bestLine">最高分：0</div>
-      <button class="btn" id="againBtn">再飞一次</button>
-    </div>
-  </div>
+  <div id="hudActions"><button class="hudBtn" id="soundBtn" aria-label="声音开关">♫</button><button class="hudBtn" id="pauseBtn" aria-label="暂停">Ⅱ</button></div>
+  <div id="bottomHint">DRAG TO MOVE · AUTO FIRE</div>
+  <div id="toast"></div>
+  <div id="overlay"></div>
+ </div>
 </div>
-
-<div class="upgrades" id="upgrades"></div>
-
-<div class="row">
-  <button class="btn blue" id="pauseBtn">暂停</button>
-  <button class="btn" id="restartBtn">重开</button>
-</div>
-
-<div class="tips">拖动移动 · 自动开火 · 金币在下面升级<br>金色敌机掉的金币更多，红色大敌机血很厚</div>
-
-<footer>wmbxyt.cc.cd · 免费域名上的小游戏</footer>
-
 <script>
-(function () {
-  var cv = document.getElementById('game');
-  var ctx = cv.getContext('2d');
-  var W = 420, H = 560;
-  var scoreEl = document.getElementById('score');
-  var waveEl = document.getElementById('wave');
-  var coinsEl = document.getElementById('coins');
-  var hpEl = document.getElementById('hp');
-  var bannerEl = document.getElementById('banner');
-  var startOverlay = document.getElementById('startOverlay');
-  var overOverlay = document.getElementById('overOverlay');
-  var finalScoreEl = document.getElementById('finalScore');
-  var bestLineEl = document.getElementById('bestLine');
-  var upgradesEl = document.getElementById('upgrades');
-  var pauseBtn = document.getElementById('pauseBtn');
-  var muteBtn = document.getElementById('muteBtn');
-
-  var best = parseInt(localStorage.getItem('planeBest') || '0', 10) || 0;
-
-  var UPG = [
-    { key: 'weapon', ico: '🔥', nm: '多管火力', base: 30, max: 5, desc: '子弹 +1' },
-    { key: 'rate', ico: '⚡', nm: '射速', base: 25, max: 5, desc: '开火更快' },
-    { key: 'dmg', ico: '💥', nm: '伤害', base: 30, max: 5, desc: '子弹更疼' },
-    { key: 'shield', ico: '🛡', nm: '装甲修复', base: 40, max: 5, desc: '生命 +1' }
-  ];
-  var upLv = { weapon: 1, rate: 1, dmg: 1, shield: 0 };
-
-  function upCost(u) {
-    var lv = upLv[u.key];
-    if (u.key === 'shield') return lv >= u.max ? null : u.base * (lv + 1);
-    return lv >= u.max ? null : u.base * lv;
-  }
-
-  function renderUpgrades() {
-    upgradesEl.innerHTML = '';
-    UPG.forEach(function (u) {
-      var cost = upCost(u);
-      var d = document.createElement('div');
-      d.className = 'up' + (cost === null ? ' max' : (coins < cost ? ' cant' : ''));
-      d.innerHTML = '<div class="ico">' + u.ico + '</div>' +
-        '<div class="nm">' + u.nm + '</div>' +
-        '<div class="lv">Lv.' + upLv[u.key] + (u.key === 'shield' ? '' : '/' + u.max) + '</div>' +
-        '<div class="cost">' + (cost === null ? '已满级' : '🪙 ' + cost) + '</div>';
-      d.addEventListener('click', function () { buyUpgrade(u); });
-      upgradesEl.appendChild(d);
-    });
-  }
-
-  function buyUpgrade(u) {
-    if (!playing && !paused) return;
-    var cost = upCost(u);
-    if (cost === null || coins < cost) { beep(160, 0.12, 'sawtooth'); return; }
-    coins -= cost;
-    if (u.key === 'shield') {
-      upLv.shield += 1;
-      hp = Math.min(maxHp, hp + 1);
-    } else {
-      upLv[u.key] += 1;
-    }
-    beep(880, 0.1, 'sine'); setTimeout(function () { beep(1170, 0.12, 'sine'); }, 90);
-    syncHud(); renderUpgrades();
-  }
-
-  // ---- audio ----
-  var muted = false, audioCtx = null;
-  function beep(freq, dur, type) {
-    if (muted) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = type || 'sine'; o.frequency.value = freq;
-      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + dur);
-    } catch (e) {}
-  }
-  muteBtn.addEventListener('click', function () {
-    muted = !muted; muteBtn.textContent = muted ? '🔇' : '🔊';
-  });
-
-  // ---- state ----
-  var playing = false, paused = false;
-  var score = 0, coins = 0, wave = 1, maxHp = 3, hp = 3;
-  var player = { x: W / 2, y: H - 90, r: 16, inv: 0 };
-  var bullets = [], ebullets = [], enemies = [], parts = [], coinArr = [], stars = [];
-  var fireCd = 0, spawnCd = 0, spawnLeft = 0, waveBreak = 0, shake = 0;
-  var lastT = 0;
-  var drag = null;
-
-  for (var i = 0; i < 70; i++) {
-    stars.push({ x: Math.random() * W, y: Math.random() * H, s: Math.random() * 1.8 + 0.5, v: 20 + Math.random() * 60 });
-  }
-
-  function syncHud() {
-    scoreEl.textContent = score;
-    waveEl.textContent = wave;
-    coinsEl.textContent = coins;
-    hpEl.textContent = '❤'.repeat(Math.max(0, hp)) + '🤍'.repeat(Math.max(0, maxHp - hp));
-  }
-
-  function showBanner(text, ms) {
-    bannerEl.textContent = text;
-    bannerEl.classList.add('show');
-    setTimeout(function () { bannerEl.classList.remove('show'); }, ms || 1400);
-  }
-
-  function startWave(n) {
-    wave = n; waveEl.textContent = n;
-    spawnLeft = 6 + n * 3;
-    spawnCd = 0.4;
-    showBanner('第 ' + n + ' 波');
-    beep(660, 0.12, 'square'); setTimeout(function () { beep(880, 0.14, 'square'); }, 130);
-  }
-
-  function resetGame() {
-    score = 0; coins = 0; wave = 1; maxHp = 3; hp = 3;
-    upLv = { weapon: 1, rate: 1, dmg: 1, shield: 0 };
-    bullets = []; ebullets = []; enemies = []; parts = []; coinArr = [];
-    player.x = W / 2; player.y = H - 90; player.inv = 0;
-    fireCd = 0;
-    syncHud(); renderUpgrades();
-    startWave(1);
-  }
-
-  function startGame() {
-    resetGame();
-    playing = true; paused = false;
-    pauseBtn.textContent = '暂停';
-    startOverlay.classList.add('hide');
-    overOverlay.classList.add('hide');
-    lastT = performance.now();
-    requestAnimationFrame(loop);
-  }
-
-  // ---- input ----
-  function toGamePos(e) {
-    var r = cv.getBoundingClientRect();
-    var cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
-    var cy = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
-    return { x: cx / r.width * W, y: cy / r.height * H };
-  }
-  cv.addEventListener('pointerdown', function (e) {
-    if (!playing) return;
-    e.preventDefault();
-    drag = toGamePos(e);
-    player.tx = drag.x; player.ty = drag.y;
-  });
-  cv.addEventListener('pointermove', function (e) {
-    if (!playing || !drag) return;
-    e.preventDefault();
-    var p = toGamePos(e);
-    player.tx = p.x; player.ty = p.y;
-  });
-  window.addEventListener('pointerup', function () { drag = null; });
-  var keys = {};
-  window.addEventListener('keydown', function (e) { keys[e.key] = true; });
-  window.addEventListener('keyup', function (e) { keys[e.key] = false; });
-
-  // ---- spawning ----
-  function spawnEnemy() {
-    var r = Math.random();
-    var type = r < 0.55 ? 'small' : r < 0.85 ? 'mid' : 'big';
-    var x = 30 + Math.random() * (W - 60);
-    var base = {
-      small: { hp: 1, sp: 70 + wave * 6, sc: 10, r: 13, col: '#ff8c42', coin: 1 },
-      mid: { hp: 3 + Math.floor(wave / 2), sp: 50 + wave * 4, sc: 25, r: 18, col: '#e63946', coin: 2 },
-      big: { hp: 10 + wave * 2, sp: 30 + wave * 2, sc: 60, r: 28, col: '#b5179e', coin: 5 }
-    }[type];
-    enemies.push({
-      type: type, x: x, y: -30, hp: base.hp, maxHp: base.hp, sp: base.sp,
-      sc: base.sc, r: base.r, col: base.col, coin: base.coin,
-      t: Math.random() * 10, shootCd: 1.2 + Math.random()
-    });
-  }
-
-  function explode(x, y, col, n) {
-    for (var i = 0; i < (n || 14); i++) {
-      var a = Math.random() * Math.PI * 2, v = 40 + Math.random() * 160;
-      parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.4, col: col });
-    }
-  }
-
-  function firePlayer() {
-    var n = upLv.weapon; // 1..5 bullets
-    var dmg = upLv.dmg;
-    for (var i = 0; i < n; i++) {
-      var off = (i - (n - 1) / 2) * 10;
-      var ang = (i - (n - 1) / 2) * 0.12;
-      bullets.push({ x: player.x + off, y: player.y - 18, vx: Math.sin(ang) * 420, vy: -Math.cos(ang) * 520, dmg: dmg, r: 4 });
-    }
-    beep(980, 0.05, 'square');
-  }
-
-  function damagePlayer() {
-    if (player.inv > 0) return;
-    hp -= 1; player.inv = 2; shake = 8;
-    explode(player.x, player.y, '#ff6b6b', 18);
-    beep(200, 0.25, 'sawtooth');
-    syncHud();
-    if (hp <= 0) gameOver();
-  }
-
-  function gameOver() {
-    playing = false;
-    explode(player.x, player.y, '#ffd166', 40);
-    var isBest = score > best;
-    if (isBest) { best = score; localStorage.setItem('planeBest', String(best)); }
-    finalScoreEl.textContent = score;
-    bestLineEl.innerHTML = (isBest ? '🎉 新纪录！' : '最高分：' + best) + (isBest ? ' 最高分：' + best : '');
-    setTimeout(function () { overOverlay.classList.remove('hide'); }, 600);
-    beep(320, 0.3, 'sawtooth'); setTimeout(function () { beep(180, 0.4, 'sawtooth'); }, 200);
-  }
-
-  // ---- update ----
-  function update(dt) {
-    // stars
-    stars.forEach(function (s) {
-      s.y += s.v * dt;
-      if (s.y > H) { s.y = -2; s.x = Math.random() * W; }
-    });
-    if (shake > 0) shake -= dt * 30;
-
-    // player movement
-    var spd = 340;
-    if (player.tx !== undefined && drag) {
-      player.x += (player.tx - player.x) * Math.min(1, dt * 14);
-      player.y += (player.ty - player.y) * Math.min(1, dt * 14);
-    }
-    if (keys.ArrowLeft || keys.a) player.x -= spd * dt;
-    if (keys.ArrowRight || keys.d) player.x += spd * dt;
-    if (keys.ArrowUp || keys.w) player.y -= spd * dt;
-    if (keys.ArrowDown || keys.s) player.y += spd * dt;
-    player.x = Math.max(18, Math.min(W - 18, player.x));
-    player.y = Math.max(60, Math.min(H - 30, player.y));
-    if (player.inv > 0) player.inv -= dt;
-
-    // auto fire
-    fireCd -= dt;
-    if (fireCd <= 0) {
-      firePlayer();
-      fireCd = Math.max(0.09, 0.24 - (upLv.rate - 1) * 0.03);
-    }
-
-    // spawn
-    if (spawnLeft > 0) {
-      spawnCd -= dt;
-      if (spawnCd <= 0) {
-        spawnEnemy();
-        spawnLeft -= 1;
-        spawnCd = Math.max(0.35, 0.9 - wave * 0.05);
-      }
-    } else if (enemies.length === 0 && waveBreak <= 0) {
-      waveBreak = 2.2;
-      coins += 5 + wave * 2;
-      showBanner('第 ' + wave + ' 波 cleared! +' + (5 + wave * 2) + ' 🪙');
-      syncHud(); renderUpgrades();
-    }
-    if (waveBreak > 0) {
-      waveBreak -= dt;
-      if (waveBreak <= 0) startWave(wave + 1);
-    }
-
-    // bullets
-    bullets.forEach(function (b) { b.x += b.vx * dt; b.y += b.vy * dt; });
-    bullets = bullets.filter(function (b) { return b.y > -20 && b.x > -20 && b.x < W + 20; });
-    ebullets.forEach(function (b) { b.x += b.vx * dt; b.y += b.vy * dt; });
-    ebullets = ebullets.filter(function (b) { return b.y > -20 && b.y < H + 20 && b.x > -20 && b.x < W + 20; });
-
-    // enemies
-    enemies.forEach(function (e) {
-      e.t += dt;
-      e.y += e.sp * dt;
-      e.x += Math.sin(e.t * 2) * 24 * dt;
-      if (e.type !== 'small') {
-        e.shootCd -= dt;
-        if (e.shootCd <= 0 && e.y > 0 && e.y < H * 0.6) {
-          var dx = player.x - e.x, dy = player.y - e.y;
-          var d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-          var v = 190 + wave * 8;
-          ebullets.push({ x: e.x, y: e.y + e.r, vx: dx / d * v, vy: dy / d * v, r: 5 });
-          e.shootCd = 1.6 + Math.random() * 0.8;
-          beep(300, 0.05, 'square');
-        }
-      }
-    });
-    enemies = enemies.filter(function (e) { return e.y < H + 50; });
-
-    // coins
-    coinArr.forEach(function (c) { c.y += 90 * dt; c.x += Math.sin(c.t += dt * 3) * 12 * dt; });
-    coinArr = coinArr.filter(function (c) { return c.y < H + 20; });
-
-    // particles
-    parts.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.98; p.vy *= 0.98; p.life -= dt; });
-    parts = parts.filter(function (p) { return p.life > 0; });
-
-    // collisions: bullets vs enemies
-    bullets.forEach(function (b) {
-      enemies.forEach(function (e) {
-        if (e.hp <= 0) return;
-        var dx = b.x - e.x, dy = b.y - e.y;
-        if (dx * dx + dy * dy < (e.r + b.r) * (e.r + b.r)) {
-          b.y = -999;
-          e.hp -= b.dmg;
-          explode(b.x, b.y, '#ffd166', 3);
-          if (e.hp <= 0) {
-            score += e.sc;
-            explode(e.x, e.y, e.col, e.type === 'big' ? 30 : 14);
-            for (var i = 0; i < e.coin; i++) {
-              coinArr.push({ x: e.x + (Math.random() - 0.5) * 30, y: e.y, t: Math.random() * 5 });
-            }
-            beep(520, 0.08, 'square');
-            syncHud();
-          }
-        }
-      });
-    });
-    enemies = enemies.filter(function (e) { return e.hp > 0; });
-
-    // enemy bullets vs player
-    ebullets.forEach(function (b) {
-      var dx = b.x - player.x, dy = b.y - player.y;
-      if (dx * dx + dy * dy < (player.r + b.r) * (player.r + b.r)) {
-        b.y = H + 99;
-        damagePlayer();
-      }
-    });
-
-    // enemies vs player (collision)
-    enemies.forEach(function (e) {
-      var dx = e.x - player.x, dy = e.y - player.y;
-      if (dx * dx + dy * dy < (e.r + player.r - 4) * (e.r + player.r - 4)) {
-        e.hp = 0;
-        explode(e.x, e.y, e.col, 16);
-        damagePlayer();
-      }
-    });
-    enemies = enemies.filter(function (e) { return e.hp > 0; });
-
-    // coins vs player
-    coinArr.forEach(function (c) {
-      var dx = c.x - player.x, dy = c.y - player.y;
-      if (dx * dx + dy * dy < 28 * 28) {
-        c.y = H + 99;
-        coins += 1;
-        beep(1320, 0.06, 'sine');
-        syncHud(); renderUpgrades();
-      }
-    });
-  }
-
-  // ---- draw ----
-  function drawJet(x, y, r, col, up) {
-    ctx.save();
-    ctx.translate(x, y);
-    if (!up) ctx.rotate(Math.PI);
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.moveTo(0, -r);
-    ctx.lineTo(r * 0.55, r * 0.7);
-    ctx.lineTo(r * 0.9, r * 0.9);
-    ctx.lineTo(r * 0.35, r * 0.5);
-    ctx.lineTo(0, r * 0.75);
-    ctx.lineTo(-r * 0.35, r * 0.5);
-    ctx.lineTo(-r * 0.9, r * 0.9);
-    ctx.lineTo(-r * 0.55, r * 0.7);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.85)';
-    ctx.beginPath();
-    ctx.arc(0, -r * 0.15, r * 0.22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function draw() {
-    ctx.save();
-    if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-    ctx.clearRect(-10, -10, W + 20, H + 20);
-    var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#0b1026'); g.addColorStop(1, '#1c2450');
-    ctx.fillStyle = g;
-    ctx.fillRect(-10, -10, W + 20, H + 20);
-    stars.forEach(function (s) {
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.3 + s.s * 0.3) + ')';
-      ctx.fillRect(s.x, s.y, s.s, s.s * 2.4);
-    });
-    // coins
-    coinArr.forEach(function (c) {
-      ctx.fillStyle = '#ffd166';
-      ctx.beginPath(); ctx.arc(c.x, c.y, 8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#b8860b';
-      ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('¥', c.x, c.y + 0.5);
-    });
-    // enemies
-    enemies.forEach(function (e) {
-      drawJet(e.x, e.y, e.r, e.col, false);
-      if (e.maxHp > 1) {
-        ctx.fillStyle = 'rgba(0,0,0,.5)';
-        ctx.fillRect(e.x - e.r, e.y - e.r - 10, e.r * 2, 4);
-        ctx.fillStyle = '#7ee081';
-        ctx.fillRect(e.x - e.r, e.y - e.r - 10, e.r * 2 * Math.max(0, e.hp / e.maxHp), 4);
-      }
-    });
-    // enemy bullets
-    ebullets.forEach(function (b) {
-      ctx.fillStyle = '#ff5d8f';
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.7)';
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2); ctx.fill();
-    });
-    // player bullets
-    bullets.forEach(function (b) {
-      ctx.fillStyle = '#ffe66d';
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.5, 0, Math.PI * 2); ctx.fill();
-    });
-    // particles
-    parts.forEach(function (p) {
-      ctx.globalAlpha = Math.max(0, p.life * 2);
-      ctx.fillStyle = p.col;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-    // player
-    if (playing) {
-      var blink = player.inv > 0 && Math.floor(player.inv * 12) % 2 === 0;
-      if (!blink) {
-        // engine flame
-        ctx.fillStyle = 'rgba(255,166,0,.85)';
-        ctx.beginPath();
-        ctx.moveTo(player.x - 5, player.y + 14);
-        ctx.lineTo(player.x, player.y + 26 + Math.random() * 8);
-        ctx.lineTo(player.x + 5, player.y + 14);
-        ctx.closePath(); ctx.fill();
-        drawJet(player.x, player.y, 17, '#4a7dff', true);
-      }
-    }
-    ctx.restore();
-  }
-
-  // ---- loop ----
-  function loop(t) {
-    if (!playing) return;
-    var dt = Math.min(0.05, (t - lastT) / 1000);
-    lastT = t;
-    if (!paused) { update(dt); draw(); }
-    requestAnimationFrame(loop);
-  }
-
-  // ---- buttons ----
-  document.getElementById('startBtn').addEventListener('click', startGame);
-  document.getElementById('againBtn').addEventListener('click', startGame);
-  document.getElementById('restartBtn').addEventListener('click', function () {
-    if (playing || overOverlay.classList.contains('hide') === false) startGame();
-  });
-  pauseBtn.addEventListener('click', function () {
-    if (!playing) return;
-    paused = !paused;
-    pauseBtn.textContent = paused ? '继续' : '暂停';
-    if (!paused) { lastT = performance.now(); }
-  });
-
-  syncHud(); renderUpgrades();
+(()=>{
+'use strict';
+const W=480,H=800,canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const overlay=$('overlay'),topHud=$('topHud'),bottomHint=$('bottomHint');
+const SAVE_KEY='skybreak_save_v1';
+const defaultSave={scrap:0,best:0,runs:0,unlocks:[],upgrades:{hull:0,engine:0,reactor:0,scavenger:0},totalKills:0,achievements:[]};
+let save=loadSave();
+function loadSave(){try{return Object.assign({},defaultSave,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'),{upgrades:Object.assign({},defaultSave.upgrades,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}').upgrades||{})})}catch(e){return structuredClone(defaultSave)}}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+let state='menu',last=0,dt=0,elapsed=0,runScrap=0,kills=0,wave=1,waveClock=0,boss=null,spawnClock=0,shake=0,flash=0;
+let player=null,bullets=[],enemyBullets=[],enemies=[],orbs=[],particles=[],stars=[],floating=[],drones=[];
+let soundOn=true,audioCtx=null,upgradeChoices=[],lastHud=0,menuStars=[];
+let musicTimer=null,musicStep=0,hitSfxClock=0;
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist2=(a,b)=>{let x=a.x-b.x,y=a.y-b.y;return x*x+y*y};
+for(let i=0;i<110;i++)stars.push({x:rand(0,W),y:rand(0,H),z:rand(.35,1.8),s:rand(.7,2.2),a:rand(.18,.85)});
+function getAudio(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}catch(e){return null}}
+function beep(freq=500,duration=.06,type='sine',vol=.035){if(!soundOn)return;try{let ac=getAudio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+duration);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+duration)}catch(e){}}
+function hitSound(strength=1){if(!soundOn||hitSfxClock>0)return;hitSfxClock=.025;try{let ac=getAudio();if(!ac)return;let now=ac.currentTime;for(let i=0;i<2;i++){let o=ac.createOscillator(),g=ac.createGain();o.type=i?'square':'triangle';o.frequency.setValueAtTime(i?150:420,now);o.frequency.exponentialRampToValueAtTime(i?75:190,now+.045);g.gain.setValueAtTime(.018*strength,now);g.gain.exponentialRampToValueAtTime(.001,now+.055);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+.06)}}catch(e){}}
+function musicNote(freq,dur=.18,vol=.012){try{let ac=getAudio();if(!ac)return;let now=ac.currentTime+.01,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(vol,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+dur);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+dur+.02)}catch(e){}}
+function startMusic(){if(!soundOn||musicTimer)return;getAudio();musicStep=0;const notes=[220,277.18,329.63,277.18,246.94,329.63,369.99,329.63];musicTimer=setInterval(()=>{if(!soundOn)return;musicNote(notes[musicStep%notes.length],.19,.009);if(musicStep%4===0)musicNote(notes[(musicStep+2)%notes.length]/2,.36,.007);musicStep++},230)}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(audioCtx){try{audioCtx.suspend()}catch(e){}}}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1500)}
+function showOverlay(html){overlay.innerHTML=html;overlay.style.display='flex'}
+function hideOverlay(){overlay.style.display='none'}
+function hud(on){topHud.style.display=on?'block':'none';$('hudActions').style.display=on?'flex':'none';bottomHint.style.display=on?'block':'none'}
+function fmt(n){return Math.floor(n).toLocaleString('en-US')}
+function menu(){state='menu';hud(false);$('hudActions').style.display='none';showOverlay(`
+ <div class="panel">
+  <div class="brand"><div class="brandMark">✦</div><div class="eyebrow">ORBITAL DEFENSE PROGRAM</div><h1>星际突围</h1><div class="subTitle">S K Y B R E A K</div></div>
+  <div class="tagline">深空航道已失守。驾驶最后一架截击机，<br>突破敌方舰队封锁。活下来，变得更强。</div>
+  <button class="primary" id="startBtn">▶　开始突围</button>
+  <div class="buttonRow"><button class="secondary" id="hangarBtn">⚙　机库强化</button><button class="secondary" id="recordsBtn">▤　飞行档案</button></div>
+  <div class="miniStats"><div class="statBox"><b>${fmt(save.scrap)}</b><span>可用合金</span></div><div class="statBox"><b>${fmt(save.best)}</b><span>最高击破</span></div><div class="statBox"><b>${fmt(save.runs)}</b><span>出击次数</span></div></div>
+  <div class="tip">✦ 操作：手指在屏幕上拖动战机，主炮自动射击。<br>✦ 击败敌机收集能量，升级时从 3 项强化中选择。<br>✦ 击败 Boss 获得大量合金。永久强化会保存在本机浏览器。</div>
+  <div style="text-align:center;margin-top:12px;color:#5f7899;font-size:9px;letter-spacing:1px">TOUCH TO MOVE · AUTO FIRE · ENDLESS SURVIVAL</div>
+ </div>`);
+ $('startBtn').onclick=startRun;$('hangarBtn').onclick=hangar;$('recordsBtn').onclick=records;
+}
+const permanent=[
+ {id:'hull',name:'强化装甲',icon:'🛡️',desc:'提高最大生命值，增加战场容错。',prices:[100,180,300,500,800,1250,1900,2850,4200,6200],max:10,effect:l=>`最大生命 +${l*8}%`},
+ {id:'engine',name:'矢量引擎',icon:'🚀',desc:'提升移动响应，快速穿越弹幕。',prices:[100,180,300,500,800,1250,1900,2850,4200,6200],max:10,effect:l=>`移动速度 +${l*4}%`},
+ {id:'reactor',name:'聚变反应堆',icon:'⚡',desc:'缩短主炮间隔，持续压制敌机。',prices:[100,180,300,500,800,1250,1900,2850,4200,6200],max:10,effect:l=>`射速 +${l*3}%`},
+ {id:'scavenger',name:'磁力回收',icon:'🧲',desc:'提高每次出击最终回收的合金。',prices:[100,180,300,500,800,1250,1900,2850,4200,6200],max:10,effect:l=>`合金收益 +${l*6}%`}
+];
+function upgradeCost(u,lv){return u.prices[Math.min(lv,u.max-1)]||0}
+function hangar(){state='hangar';hud(false);const cards=permanent.map(u=>{let lv=save.upgrades[u.id]||0,cost=upgradeCost(u,lv);return `<button class="upgradeCard" data-up="${u.id}" ${lv>=u.max||save.scrap<cost?'disabled':''}><span class="upgradeIcon">${u.icon}</span><span><b>${u.name}　<small style="color:#78dfff">LV.${lv}/${u.max}</small></b><p>${u.desc}<br>${u.effect(lv)} → ${lv<u.max?u.effect(lv+1):'已达上限'}</p></span><span class="upgradeCost">${lv>=u.max?'MAX':`⬡ ${cost}`}</span></button>`}).join('');
+showOverlay(`<div class="panel"><div class="sectionTitle"><span>⚙　机库 · 永久强化</span><span class="chip">⬡ ${fmt(save.scrap)} 合金</span></div><p style="font-size:11px;color:#91a9c7;line-height:1.65;margin:0 0 14px">前期升级容易上手，后期需要持续出击积累资源。每项模块最多 10 级。</p><div class="upgradeList">${cards}</div><div class="tip">升级价格：100 → 180 → 300 → 500 → 800 → 1,250 → 1,900 → 2,850 → 4,200 → 6,200 合金。</div><button class="ghost" id="backBtn" style="margin-top:13px">← 返回主界面</button></div>`);
+ document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>buyUpgrade(b.dataset.up));$('backBtn').onclick=menu;
+}
+function buyUpgrade(id){let u=permanent.find(x=>x.id===id),lv=save.upgrades[id]||0,cost=upgradeCost(u,lv);if(lv>=u.max||save.scrap<cost)return;save.scrap-=cost;save.upgrades[id]=lv+1;persist();beep(720,.12,'triangle');hangar();toast(`${u.name} 已升级至 LV.${lv+1}`)}
+function records(){state='records';hud(false);let ach=[['first','初次出击','完成一次战斗'],['ace','王牌飞行员','单局击破 30 架敌机'],['boss','钢铁猎手','击败一艘 Boss 战舰'],['survivor','深空幸存者','到达第 5 波']];showOverlay(`<div class="panel"><div class="sectionTitle"><span>▤　飞行档案</span><span class="chip">累计击破 ${fmt(save.totalKills)}</span></div><div class="miniStats"><div class="statBox"><b>${fmt(save.best)}</b><span>单局最高击破</span></div><div class="statBox"><b>${fmt(save.runs)}</b><span>总出击次数</span></div><div class="statBox"><b>${fmt(save.scrap)}</b><span>当前合金</span></div></div><div class="sectionTitle" style="margin-top:18px"><span>勋章陈列</span><small>${save.achievements.length}/${ach.length} 已解锁</small></div><div class="upgradeList">${ach.map(a=>`<div class="upgradeCard" style="cursor:default;opacity:${save.achievements.includes(a[0])?1:.48}"><span class="upgradeIcon">${save.achievements.includes(a[0])?'🏅':'🔒'}</span><span><b>${a[1]}</b><p>${a[2]}</p></span><span class="upgradeCost">${save.achievements.includes(a[0])?'已获得':'未解锁'}</span></div>`).join('')}</div><button class="ghost" id="backBtn" style="margin-top:14px">← 返回主界面</button></div>`);$('backBtn').onclick=menu}
+function unlock(id){if(!save.achievements.includes(id)){save.achievements.push(id);persist();toast('勋章解锁：'+({first:'初次出击',ace:'王牌飞行员',boss:'钢铁猎手',survivor:'深空幸存者'}[id]||'新勋章'))}}
+function newPlayer(){let h=save.upgrades.hull||0;return{x:W/2,y:H-125,targetX:W/2,targetY:H-125,hp:100*(1+h*.08),maxHp:100*(1+h*.08),damage:14,fireRate:.24*(1-(save.upgrades.reactor||0)*.03),fireClock:0,speed:420*(1+(save.upgrades.engine||0)*.04),xp:0,level:1,nextXp:9,spread:1,pierce:0,crit:.05,critMult:1.8,magnet:105,shield:0,shieldClock:0,drone:0,droneClock:0,orbBonus:0,rapidStacks:0,weaponName:'脉冲主炮',invuln:0}}
+function startRun(){startMusic();player=newPlayer();bullets=[];enemyBullets=[];enemies=[];orbs=[];particles=[];floating=[];drones=[];boss=null;wave=1;waveClock=0;spawnClock=.6;elapsed=0;runScrap=0;kills=0;shake=0;flash=0;state='playing';save.runs++;persist();hud(true);hideOverlay();$('pauseBtn').textContent='Ⅱ';$('bossHud').style.display='none';updateHud();beep(420,.1,'sawtooth');}
+function pause(){if(state==='playing'){state='paused';showOverlay(`<div class="panel" style="text-align:center;max-width:340px"><div class="brandMark" style="margin-bottom:14px">Ⅱ</div><div class="eyebrow">FLIGHT SUSPENDED</div><h2 style="font-size:23px;margin:6px 0">暂停中</h2><p style="font-size:11px;color:#96acc8;margin:8px 0 18px">战场时间已冻结。准备好后继续出击。</p><button class="primary" id="resumeBtn">继续战斗</button><button class="ghost" id="quitBtn" style="margin-top:9px">撤离并结束本局</button></div>`);$('resumeBtn').onclick=()=>{state='playing';hideOverlay();last=performance.now()};$('quitBtn').onclick=()=>endRun(false)}else if(state==='paused'){state='playing';hideOverlay();last=performance.now()}}
+$('pauseBtn').onclick=pause;$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫':'♪';if(soundOn){getAudio();startMusic();beep(600,.06)}else stopMusic()};
+function addParticle(x,y,color,n=7,power=90){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),v=rand(power*.25,power);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.25,.65),max:.65,r:rand(1.4,3.7),color})}}
+function floatText(x,y,text,color='#a9eaff'){floating.push({x,y,text,color,life:.8})}
+function fire(){if(!player)return;let p=player;let n=p.spread;for(let i=0;i<n;i++){let off=(i-(n-1)/2)*13;bullets.push({x:p.x+off,y:p.y-24,vx:off*.18,vy:-690,damage:p.damage,life:1.7,pierce:p.pierce,r:4,crit:false})}if(p.drone>0){for(let i=0;i<p.drone;i++){let a=elapsed*1.6+i*Math.PI*2/p.drone;let dx=Math.cos(a)*47,dy=Math.sin(a)*18;let from={x:p.x+dx,y:p.y+dy};let target=nearestEnemy(from.x,from.y);if(target){let ang=Math.atan2(target.y-from.y,target.x-from.x);if(p.droneClock<=0){bullets.push({x:from.x,y:from.y,vx:Math.cos(ang)*520,vy:Math.sin(ang)*520,damage:p.damage*.42,life:1.3,pierce:0,r:3,drone:true});p.droneClock=.16}}}}beep(690,.035,'square',.012)}
+function nearestEnemy(x,y){let best=null,d=Infinity;for(let e of enemies){let v=dist2({x,y},e);if(v<d){best=e;d=v}}if(boss){let v=dist2({x,y},boss);if(v<d){best=boss;d=v}}return best}
+function spawnEnemy(){let t=Math.random(),type=t<.52?'scout':t<.78?'weaver':t<.93?'brute':'sniper';let scale=1+(wave-1)*.17;let cfg={scout:[22,27,65,12,13],weaver:[17,24,95,15,15],brute:[48,80,30,27,30],sniper:[25,37,46,11,23]}[type];enemies.push({type,x:rand(40,W-40),y:-40,hp:cfg[0]*scale,maxHp:cfg[0]*scale,speed:cfg[2]+wave*2,damage:cfg[3],r:cfg[1],fire:rand(1.4,3.6),phase:rand(0,7),amp:type==='weaver'?rand(38,76):0,baseX:0,points:cfg[4],score:1,flash:0});enemies[enemies.length-1].baseX=enemies[enemies.length-1].x}
+function spawnBoss(){boss={x:W/2,y:-100,targetY:150,hp:820+wave*160,maxHp:820+wave*160,phase:0,fire:1.2,pattern:0,move:0,r:76,name:wave%6===0?'虚空母舰':'收割者级重型战舰'};$('bossHud').style.display='block';$('bossName').textContent=boss.name.toUpperCase()+' · BOSS';toast('警告：检测到大型敌方信号');beep(110,.65,'sawtooth',.055);}
+function enemyShoot(e){let dx=player.x-e.x,dy=player.y-e.y,a=Math.atan2(dy,dx);let speed=e.type==='sniper'?330:255;if(e.type==='brute'){for(let j=-1;j<=1;j++)enemyBullets.push({x:e.x,y:e.y+12,vx:Math.cos(a+j*.25)*speed,vy:Math.sin(a+j*.25)*speed,r:6,damage:e.damage,color:'#ffad6a'})}else if(e.type==='weaver'){for(let j=-1;j<=1;j++)enemyBullets.push({x:e.x,y:e.y+7,vx:Math.cos(a+j*.16)*speed,vy:Math.sin(a+j*.16)*speed,r:4,damage:e.damage,color:'#ed80ff'})}else enemyBullets.push({x:e.x,y:e.y+10,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:4,damage:e.damage,color:'#ff718b'});}
+function bossShoot(){if(!boss)return;let b=boss;if(b.pattern%3===0){for(let i=-3;i<=3;i++){let a=Math.PI/2+i*.19;enemyBullets.push({x:b.x,y:b.y+42,vx:Math.cos(a)*235,vy:Math.sin(a)*235,r:6,damage:15,color:'#ff6597'})}}else if(b.pattern%3===1){let a=Math.atan2(player.y-b.y,player.x-b.x);for(let i=-1;i<=1;i++)enemyBullets.push({x:b.x,y:b.y+38,vx:Math.cos(a+i*.13)*330,vy:Math.sin(a+i*.13)*330,r:7,damage:18,color:'#ffa36f'})}else{for(let i=0;i<12;i++){let a=i*Math.PI/6+elapsed*.3;enemyBullets.push({x:b.x,y:b.y+25,vx:Math.cos(a)*190,vy:Math.sin(a)*190,r:5,damage:12,color:'#ad8aff'})}}b.pattern++;beep(170,.1,'sawtooth',.025)}
+function dropOrb(x,y,value=1){orbs.push({x,y,vx:rand(-28,28),vy:rand(34,62),value,r:7,phase:rand(0,6),type:'coin'})}
+function killEnemy(e){if(!e||e.dead||e._killed)return;e._killed=true;e.dead=true;kills++;save.totalKills++;let amount=Math.max(1,Math.round(e.points));runScrap+=amount;if(Math.random()<(e.type==='brute'?.34:.16))dropOrb(e.x,e.y,e.type==='brute'?2:1);hitSound(e.type==='brute'?1.5:1);addParticle(e.x,e.y,e.type==='brute'?'#ffab75':'#64dfff',e.type==='brute'?18:9,150);floatText(e.x,e.y-12,'+'+amount,'#ffd982');if(e.type==='brute'&&Math.random()<.12)dropOrb(e.x,e.y,2);if(kills===1)unlock('first');if(kills>=30)unlock('ace');if(Math.random()<.045)orbs.push({x:e.x,y:e.y,vx:0,vy:42,value:0,r:8,type:'heal'});beep(e.type==='brute'?130:280,.07,'triangle',.02)}
+function damagePlayer(d){if(player.invuln>0)return;if(player.shield>0){player.shield--;player.invuln=.35;addParticle(player.x,player.y,'#68eaff',12,100);toast('护盾抵消伤害');beep(900,.12,'sine');return}player.hp-=d;player.invuln=.65;shake=8;flash=.18;addParticle(player.x,player.y,'#ff6b88',10,120);beep(90,.18,'sawtooth',.04);if(player.hp<=0)endRun(false)}
+function gainXp(value){player.xp+=value;while(player.xp>=player.nextXp){player.xp-=player.nextXp;player.level++;player.nextXp=Math.floor(player.nextXp*1.28+3);levelUp()}}
+const upgradePool=[
+ {id:'damage',name:'高能弹芯',icon:'💥',rarity:'火力模块',desc:'主炮伤害提高 25%。',apply:p=>p.damage*=1.25},
+ {id:'rate',name:'超频供能',icon:'⚡',rarity:'火力模块',desc:'主炮射速提高 18%。',apply:p=>p.fireRate=Math.max(.075,p.fireRate*.82)},
+ {id:'spread',name:'双联炮翼',icon:'✴️',rarity:'武器改装',desc:'额外增加一道平行弹道。',apply:p=>p.spread=Math.min(5,p.spread+1)},
+ {id:'pierce',name:'相位穿甲弹',icon:'🔱',rarity:'武器改装',desc:'子弹可额外穿透 1 个敌人。',apply:p=>p.pierce=Math.min(4,p.pierce+1)},
+ {id:'shield',name:'应急偏导护盾',icon:'🛡️',rarity:'防御模块',desc:'获得 1 层可抵消伤害的护盾。',apply:p=>p.shield=Math.min(5,p.shield+1)},
+ {id:'repair',name:'纳米修复蜂群',icon:'💚',rarity:'防御模块',desc:'立即恢复 35% 最大生命值。',apply:p=>p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.35)},
+ {id:'magnet',name:'引力收集器',icon:'🧲',rarity:'辅助模块',desc:'经验晶体吸附范围提高 55%。',apply:p=>p.magnet+=75},
+ {id:'drone',name:'蜂群无人机',icon:'🛰️',rarity:'辅助模块',desc:'增加一架环绕无人机，自动追踪射击。',apply:p=>p.drone=Math.min(4,p.drone+1)},
+ {id:'crit',name:'弱点扫描仪',icon:'🎯',rarity:'战术模块',desc:'暴击率提高 8%，暴击伤害更高。',apply:p=>{p.crit=Math.min(.55,p.crit+.08);p.critMult+=.15}},
+ {id:'speed',name:'矢量推进器',icon:'🚀',rarity:'机动模块',desc:'移动速度提高 12%，并略微扩大拾取范围。',apply:p=>{p.speed*=1.12;p.magnet+=18}},
+ {id:'overdrive',name:'战斗数据回灌',icon:'🔋',rarity:'战术模块',desc:'伤害 +10%，射速 +8%。',apply:p=>{p.damage*=1.1;p.fireRate=Math.max(.075,p.fireRate*.92)}}
+];
+function levelUp(){state='levelup';let pool=[...upgradePool];if(player.spread>=5)pool=pool.filter(x=>x.id!=='spread');if(player.pierce>=4)pool=pool.filter(x=>x.id!=='pierce');if(player.drone>=4)pool=pool.filter(x=>x.id!=='drone');let selected=[];while(selected.length<3&&pool.length){let i=Math.floor(Math.random()*pool.length);selected.push(pool.splice(i,1)[0])}upgradeChoices=selected;showOverlay(`<div class="panel"><div class="eyebrow" style="text-align:center">SYSTEM EVOLUTION</div><h2 style="text-align:center;font-size:25px;margin:5px 0">等级提升！</h2><p style="text-align:center;font-size:11px;color:#93adca;margin:0">LV.${player.level} · 选择一项战术强化</p><div class="choiceGrid">${selected.map((u,i)=>`<button class="choiceCard" data-choice="${i}"><span class="rarity">${u.rarity.toUpperCase()}</span><span class="bigIcon">${u.icon}</span><h3>${u.name}</h3><p>${u.desc}</p></button>`).join('')}</div><div class="tip" style="text-align:center">选择后立即生效。不同模块可以叠加，打造你的专属战机。</div></div>`);document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>chooseUpgrade(+b.dataset.choice));beep(880,.18,'sine')}
+function chooseUpgrade(i){let u=upgradeChoices[i];if(!u)return;u.apply(player);player.hp=Math.min(player.hp,player.maxHp);floatText(player.x,player.y-35,u.name,'#8eeaff');state='playing';hideOverlay();last=performance.now();toast('已装备：'+u.name);beep(740,.12,'triangle')}
+function endRun(won){if(state==='gameover')return;state='gameover';hud(false);let bonus=Math.round(runScrap*(1+(save.upgrades.scavenger||0)*.06));save.scrap+=bonus;save.best=Math.max(save.best,kills);if(kills>=30)unlock('ace');if(wave>=5)unlock('survivor');if(save.achievements.includes('first')===false&&save.runs>0)unlock('first');persist();let title=won?'区域清空':'战机失联';showOverlay(`<div class="panel"><div class="brandMark" style="margin-bottom:12px">${won?'✦':'✕'}</div><div class="eyebrow" style="text-align:center">MISSION REPORT</div><h2 class="resultTitle">${title}</h2><div class="resultSub">${won?'航道暂时恢复安全。':'信号中断，但每次出击都让舰队更强。'}</div><div class="resultGrid"><div class="statBox"><b>${fmt(kills)}</b><span>击破敌机</span></div><div class="statBox"><b>${wave}</b><span>抵达波次</span></div><div class="statBox"><b>${fmt(Math.floor(elapsed))}s</b><span>生存时间</span></div><div class="statBox"><b style="color:#ffd982">+${fmt(bonus)}</b><span>回收合金</span></div></div><div class="tip" style="text-align:center">最高记录：${fmt(save.best)} 击破　·　累计出击：${save.runs} 次</div><button class="primary" id="againBtn" style="margin-top:15px">↻　再次出击</button><button class="ghost" id="homeBtn" style="margin-top:9px">返回基地</button></div>`);$('againBtn').onclick=startRun;$('homeBtn').onclick=menu;}
+function updateHud(){if(!player)return;$('waveText').textContent=String(wave).padStart(2,'0');$('killText').textContent=fmt(kills);$('scrapText').textContent=fmt(runScrap);$('healthFill').style.width=clamp(player.hp/player.maxHp*100,0,100)+'%';$('xpFill').style.width=(player.xp/player.nextXp*100)+'%';if(boss){$('bossHud').style.display='block';$('bossFill').style.width=clamp(boss.hp/boss.maxHp*100,0,100)+'%'}else $('bossHud').style.display='none'}
+let pointerDown=false,activePointer=null,dragStart=null,touchVisual=null;
+function pointerPos(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+canvas.addEventListener('pointerdown',e=>{if(state!=='playing'||!player)return;pointerDown=true;activePointer=e.pointerId;canvas.setPointerCapture(e.pointerId);let p=pointerPos(e);dragStart={touchX:p.x,touchY:p.y,shipX:player.x,shipY:player.y};touchVisual={x:p.x,y:p.y,life:1};});
+canvas.addEventListener('pointermove',e=>{if(!pointerDown||e.pointerId!==activePointer||state!=='playing'||!dragStart)return;let p=pointerPos(e),dx=(p.x-dragStart.touchX)*1.12,dy=(p.y-dragStart.touchY)*1.12;let maxX=W*.46,maxY=H*.42;dx=clamp(dx,-maxX,maxX);dy=clamp(dy,-maxY,maxY);player.targetX=dragStart.shipX+dx;player.targetY=dragStart.shipY+dy;touchVisual={x:p.x,y:p.y,life:1};});
+function pointerEnd(e){if(e.pointerId===activePointer){pointerDown=false;activePointer=null;dragStart=null;touchVisual=null}}
+canvas.addEventListener('pointerup',pointerEnd);canvas.addEventListener('pointercancel',pointerEnd);
+let keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key==='Escape'||e.key.toLowerCase()==='p'){if(state==='playing'||state==='paused')pause()}});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function update(delta){hitSfxClock=Math.max(0,hitSfxClock-delta);dt=Math.min(delta,.035);if(state!=='playing')return;elapsed+=dt;let p=player;
+ for(let s of stars){s.y+=s.z*(55+wave*3)*dt;if(s.y>H){s.y=0;s.x=rand(0,W)}}
+ let dx=0,dy=0;if(keys.a||keys.arrowleft)dx--;if(keys.d||keys.arrowright)dx++;if(keys.w||keys.arrowup)dy--;if(keys.s||keys.arrowdown)dy++;if(dx||dy){let len=Math.hypot(dx,dy)||1;p.targetX+=dx/len*p.speed*dt;p.targetY+=dy/len*p.speed*dt}
+ p.targetX=clamp(p.targetX,25,W-25);p.targetY=clamp(p.targetY,95,H-55);let tx=p.targetX-p.x,ty=p.targetY-p.y,td=Math.hypot(tx,ty),step=p.speed*dt;if(td<=step){p.x=p.targetX;p.y=p.targetY}else if(td>0){p.x+=tx/td*step;p.y+=ty/td*step}
+ p.invuln=Math.max(0,p.invuln-dt);p.fireClock-=dt;p.droneClock-=dt;if(p.fireClock<=0){fire();p.fireClock=p.fireRate}
+ if(p.shield>0){p.shieldClock+=dt}
+ waveClock+=dt;if(waveClock>34){wave++;waveClock=0;toast('进入第 '+wave+' 波 · 敌方火力增强');if(wave>=5)unlock('survivor');}
+ spawnClock-=dt;if(spawnClock<=0&&!boss){if(wave%3===0&&waveClock<2.2){spawnBoss()}else{spawnEnemy();spawnClock=Math.max(.28,1.05-wave*.055)*rand(.75,1.25)}}
+ for(let e of enemies){e.y+=e.speed*dt;e.phase+=dt*2.4;if(e.type==='weaver')e.x=e.baseX+Math.sin(e.phase)*e.amp;else if(e.type==='scout')e.x+=Math.sin(e.phase*.7)*12*dt;e.fire-=dt;e.flash=Math.max(0,e.flash-dt);if(e.fire<=0&&e.y>30&&e.y<H-100){enemyShoot(e);e.fire=rand(e.type==='sniper'?1.3:2.1,e.type==='brute'?3.5:3.4)}}
+ if(boss){let b=boss;b.phase+=dt;b.y+=(b.targetY-b.y)*Math.min(1,dt*1.1);b.x=W/2+Math.sin(b.phase*.7)*125;b.fire-=dt;if(b.fire<=0){bossShoot();b.fire=1.1-Math.min(.35,wave*.025)}}
+ for(let b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt}bullets=bullets.filter(b=>b.life>0&&b.y>-30&&b.x>-30&&b.x<W+30);
+ for(let b of enemyBullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life=(b.life??5)-dt}enemyBullets=enemyBullets.filter(b=>b.life>0&&b.y<H+40&&b.x>-40&&b.x<W+40);
+ for(let b of bullets){if(b.hit)continue;for(let e of enemies){if(e.dead)continue;let rr=e.r+b.r;if((e.x-b.x)**2+(e.y-b.y)**2<rr*rr){let crit=Math.random()<p.crit,dmg=b.damage*(crit?p.critMult:1);e.hp-=dmg;e.flash=.08;if(crit)floatText(e.x,e.y-20,'CRIT!','#ffd982');addParticle(b.x,b.y,crit?'#ffe38c':'#85eaff',crit?4:2,45);if(e.hp<=0){e.dead=true;killEnemy(e)}if(b.pierce>0){b.pierce--;b.damage*=.78}else b.hit=true;break}}if(!b.hit&&boss){if(Math.abs(b.x-boss.x)<boss.r&&Math.abs(b.y-boss.y)<boss.r*.68){let crit=Math.random()<p.crit,dmg=b.damage*(crit?p.critMult:1);boss.hp-=dmg;addParticle(b.x,b.y,crit?'#ffe28a':'#84eaff',3,35);if(crit)floatText(boss.x,boss.y-65,'CRIT!','#ffd982');if(b.pierce>0){b.pierce--;b.damage*=.8}else b.hit=true;if(boss.hp<=0){let bx=boss.x,by=boss.y;boss=null;$('bossHud').style.display='none';runScrap+=160+wave*15;for(let i=0;i<16;i++)dropOrb(bx+rand(-48,48),by+rand(-20,20),3);addParticle(bx,by,'#ffb86d',65,300);shake=18;toast('Boss 已击破！回收大量合金');unlock('boss');beep(70,.7,'sawtooth',.06)}}}}
+ bullets=bullets.filter(b=>!b.hit);
+ for(let b of enemyBullets){if((b.x-p.x)**2+(b.y-p.y)**2<(b.r+17)**2){b.dead=true;damagePlayer(b.damage)}}enemyBullets=enemyBullets.filter(b=>!b.dead);
+ for(let e of enemies){if((e.x-p.x)**2+(e.y-p.y)**2<(e.r+17)**2){e.dead=true;damagePlayer(e.damage+8);addParticle(e.x,e.y,'#ff916f',12,150)}}enemies=enemies.filter(e=>!e.dead&&e.y<H+80);
+ if(boss&&Math.abs(boss.x-p.x)<boss.r*.72&&Math.abs(boss.y-p.y)<boss.r*.65)damagePlayer(28);
+ for(let o of orbs){o.phase+=dt*3;let d2=dist2(o,p),mag=p.magnet+(o.type==='heal'?20:0);if(d2<mag*mag){let d=Math.sqrt(d2)||1;o.vx+=(p.x-o.x)/d*430*dt;o.vy+=(p.y-o.y)/d*430*dt}else{o.vy=Math.min((o.vy||0)+185*dt,300)}o.x+=o.vx*dt;o.y+=o.vy*dt;o.vx*=Math.pow(.58,dt);o.vy*=Math.pow(.995,dt);if(d2<26*26){o.dead=true;if(o.type==='heal'){p.hp=Math.min(p.maxHp,p.hp+22);floatText(p.x,p.y-45,'+22 HP','#8cf0a8')}else{gainXp(o.value);beep(1000,.035,'sine',.009)}}}orbs=orbs.filter(o=>!o.dead&&o.y<H+40);
+ for(let a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vx*=Math.pow(.08,dt);a.vy*=Math.pow(.08,dt);a.life-=dt}particles=particles.filter(a=>a.life>0);
+ for(let a of floating){a.y-=30*dt;a.life-=dt}floating=floating.filter(a=>a.life>0);
+ for(let d of drones){}shake=Math.max(0,shake-dt*25);flash=Math.max(0,flash-dt);if(performance.now()-lastHud>100){updateHud();lastHud=performance.now()}
+}
+const PIXEL_SPRITES={
+ player:[
+  '.......A.......','.......A.......','......AKA......','......KLK......','.....KLLLK.....','....KLLLLLK....','...KLLLLLLLK...','..KLLLCCCLLLK..','.KLLLCCCCCLLLK.','KLLLLLCCCLLLLLK','..KLLLCCCLLLK..','...KLLLKKLLK...','....KKLLLKK....','.....KKKKK.....','.....R...R.....','.....R...R.....','......A.A......'
+ ],
+ scout:[
+  '....KKKKK....','...KRRRRRK...','..KRRYYYRRK..','.KRRRYYYRRRK.','KKRRRRRRRRRKK','KRRKKRRRRKKRRK','..KKRRRRRKK...','...KRRRRRK....','....KRRRK.....','.....KKK......','.....K.K......'
+ ],
+ weaver:[
+  '.......KK.......','......KPPK......','.....KPPPPK.....','KKKKKPPPPPPKKKKK','KPPPPPPPPPPPPPPK','..KPPKKPPKKPPK..','...KPPPPPPPPK...','....KPPPPPPK....','.....KPPPPK.....','......KPPK......','.......KK.......','......K..K......','.....K....K.....'
+ ],
+ brute:[
+  '.......KKK.......','.....KKOOOKK.....','...KKOOOOOOOKK...','..KOOOOOOOOOOOK..','KKOOOOOOOOOOOOOKK','KOOOKKOOOOOKKOOOK','KOOOKKOOOOOKKOOOK','KOOOOOOOOOOOOOOOK','KKOOOOOOOOOOOOOKK','..KOOOOOOOOOOOK..','...KKOOOOOOOKK...','.....KKOOOKK.....','.......KKK.......','......K...K......','.....KK...KK.....'
+ ],
+ sniper:[
+  '......KKK......','.....KTTTK.....','....KTTTTTK....','...KTTKKKTTK...','.KKKTTKKKTTKKK.','..KTTTTTTTTTK...' ,'...KKTTTTTKK....','.....KTTTK......','.....KTTTK......','....KTTTTTK.....','...KK.....KK....','..K.........K...'
+ ],
+ boss:[
+  '.............YYY.............','............YKKKY............','....KK....KKKYYYKKK....KK....','...KRRKKKKRRRRRRRRRKKKKRRK...','..KRRRRRRRRRRRRRRRRRRRRRRRK..','.KRRRRKKKKRRRYYYRRRKKKKRRRRK.','KKRRRRKCCKRRRYYYRRRKCCKRRRRKK','KKRRRRKCCKRRRRRRRRRKCCKRRRRKK','KKRRRRRKKKRRRRRRRRRKKKRRRRRKK','..KKRRRRRRRRRKKKRRRRRRRRRKK..','...KKKKRRRRRRRRRRRRRRRRKKKK...','......KKRRRRRRRRRRRRRKK......','.......KKKRRRRRRRRRKKK.......','.........KKKRRRRRKKK.........','..........KKKRRRKKK..........'
+ ]
+};
+const PIXEL_COLORS={
+ player:{K:'#101827',L:'#b9cbd7',C:'#35c9ed',A:'#ffcf62',R:'#f36d48'},
+ scout:{K:'#171321',R:'#d94f67',Y:'#ffc35b'},
+ weaver:{K:'#19142b',P:'#a875db'},
+ brute:{K:'#231727',O:'#d97842'},
+ sniper:{K:'#10202c',T:'#4ba9bd'},
+ boss:{K:'#201827',R:'#b94a58',Y:'#ffc15b',C:'#4bd3e8'}
+};
+function drawPixelSprite(x,y,rows,palette,pixelSize){
+ const w=Math.max(...rows.map(row=>row.length)),h=rows.length,ox=Math.round(x-w*pixelSize/2),oy=Math.round(y-h*pixelSize/2);
+ for(let r=0;r<h;r++){const row=rows[r],pad=Math.floor((w-row.length)/2);for(let c=0;c<row.length;c++){const ch=row[c];if(ch==='.'||!palette[ch])continue;ctx.fillStyle=palette[ch];ctx.fillRect(ox+(pad+c)*pixelSize,oy+r*pixelSize,pixelSize,pixelSize)}}
+}
+function drawShip(x,y,scale=1,color='#75eaff',enemy=false,type='scout',flash=0){
+ const key=enemy?(type==='brute'?'brute':type==='weaver'?'weaver':type==='sniper'?'sniper':'scout'):'player';
+ const px=Math.max(2,Math.round(3*scale));
+ let palette=PIXEL_COLORS[key];
+ if(flash>0){palette={...palette};for(const k of Object.keys(palette))palette[k]='#fff1d6'}
+ drawPixelSprite(Math.round(x),Math.round(y),PIXEL_SPRITES[key],palette,px);
+ if(!enemy){
+  // twin exhaust flicker, kept in the same hard-edged pixel palette
+  const flame= Math.floor(elapsed*18)%2?'#ff9e42':'#ffd36a';ctx.fillStyle=flame;
+  ctx.fillRect(Math.round(x-11),Math.round(y+27),6,Math.floor(4+Math.sin(elapsed*30)*2));
+  ctx.fillRect(Math.round(x+5),Math.round(y+27),6,Math.floor(4+Math.sin(elapsed*30+1)*2));
+ }
+}
+function drawBoss(){
+ if(!boss)return;const b=boss;drawPixelSprite(Math.round(b.x),Math.round(b.y),PIXEL_SPRITES.boss,PIXEL_COLORS.boss,4);
+ // bright armored turrets and a central reactor core
+ ctx.fillStyle='#ffe08a';ctx.fillRect(Math.round(b.x-49),Math.round(b.y-2),12,8);ctx.fillRect(Math.round(b.x+37),Math.round(b.y-2),12,8);
+ ctx.fillStyle='#74e8fa';ctx.fillRect(Math.round(b.x-5),Math.round(b.y+5),10,10);
+}
+function drawCoin(o){
+ const gold=['...KKK...','..KGGGK..','.KGGGGGK.','KGGYGGYGGK','KGGYYYYGGK','KGGYGGYGGK','.KGGGGGK.','..KGGGK..','...KKK...'];
+ const heal=['...KKK...','...KGGK...','...KGGK...','KKKKGGKKKK','KGGGGGGGGK','KKKKGGKKKK','...KGGK...','...KGGK...','...KKK...'];
+ const pal=o.type==='heal'?{K:'#173323',G:'#70e58f'}:{K:'#5a3515',G:'#e9a52f',Y:'#ffe27a'};
+ const sprite=o.type==='heal'?heal:gold;
+ drawPixelSprite(Math.round(o.x),Math.round(o.y),sprite,pal,3);
+ if(o.type!=='heal'){ctx.fillStyle='#fff0a0';ctx.fillRect(Math.round(o.x)-1,Math.round(o.y)-9,2,3)}
+}
+function draw(){
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(shake>0)ctx.translate(Math.round(rand(-shake,shake)),Math.round(rand(-shake,shake)));
+ // deep navy starfield with restrained arcade lane markings
+ ctx.fillStyle='#070b18';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#0b1023';ctx.fillRect(0,0,W,84);
+ ctx.fillStyle='#10152b';ctx.fillRect(0,82,W,2);
+ for(let s of stars){ctx.globalAlpha=s.a;ctx.fillStyle=s.a>.7?'#d9e5f5':'#657da7';let z=Math.max(1,Math.round(s.s));ctx.fillRect(Math.round(s.x),Math.round(s.y),z,z);if(s.z>1.6&&Math.floor(elapsed*2+s.x)%5===0)ctx.fillRect(Math.round(s.x),Math.round(s.y+z),1,3)}ctx.globalAlpha=1;
+ // distant vertical rails and scrolling floor grid
+ const scroll=(elapsed*22)%48;ctx.fillStyle='#121b33';
+ for(let x=24;x<W;x+=72)ctx.fillRect(x,90,1,H-90);
+ for(let y=520-scroll;y<H;y+=48)ctx.fillRect(0,Math.round(y),W,1);
+ ctx.fillStyle='#1b2039';for(let x=0;x<W;x+=48)ctx.fillRect(x,92,1,10);
+ // pixel pickups
+ for(let o of orbs)drawCoin(o);
+ // player shots: clean cyan cores with dark outlines
+ for(let b of bullets){const x=Math.round(b.x),y=Math.round(b.y);ctx.fillStyle='#17243a';ctx.fillRect(x-3,y-9,7,17);ctx.fillStyle=b.drone?'#bca1ff':'#5fe5ff';ctx.fillRect(x-2,y-8,5,14);ctx.fillStyle='#f4f5dc';ctx.fillRect(x-1,y-6,2,8)}
+ // enemy rounds are deliberately red/magenta only: gold/yellow is reserved for pickups
+ for(let b of enemyBullets){const x=Math.round(b.x),y=Math.round(b.y),r=Math.max(3,Math.round(b.r));ctx.fillStyle='#170f1a';ctx.fillRect(x-r-2,y-r-2,(r+2)*2,(r+2)*2);ctx.fillStyle=b.color||'#f05262';ctx.fillRect(x-r,y-r,r*2,r*2);ctx.fillStyle='#ff8a83';ctx.fillRect(x-1,y-1,2,2)}
+ // enemy fighter silhouettes and small segmented health bars
+ for(let e of enemies){drawShip(e.x,e.y,e.type==='brute'?1.25:e.type==='weaver'?.78:1,'',true,e.type,e.flash);if(e.hp<e.maxHp){ctx.fillStyle='#251a2b';ctx.fillRect(Math.round(e.x-18),Math.round(e.y+30),36,4);ctx.fillStyle='#f16b65';ctx.fillRect(Math.round(e.x-18),Math.round(e.y+30),Math.round(36*clamp(e.hp/e.maxHp,0,1)),4)}}
+ drawBoss();
+ if(player){
+  if(touchVisual&&pointerDown){ctx.fillStyle='#172b46';ctx.fillRect(Math.round(touchVisual.x-17),Math.round(touchVisual.y-17),34,34);ctx.strokeStyle='#63d9ff';ctx.lineWidth=2;ctx.strokeRect(Math.round(touchVisual.x-13),Math.round(touchVisual.y-13),26,26)}
+  if(player.invuln<=0||Math.floor(elapsed*12)%2===0)drawShip(player.x,player.y,1,'#73eaff',false,'player');
+  if(player.shield>0){ctx.strokeStyle='#5ee4ff';ctx.lineWidth=3;ctx.strokeRect(Math.round(player.x-34),Math.round(player.y-34),68,68);ctx.fillStyle='#5ee4ff';ctx.fillRect(Math.round(player.x-38),Math.round(player.y-3),5,6);ctx.fillRect(Math.round(player.x+33),Math.round(player.y-3),5,6)}
+  for(let i=0;i<player.drone;i++){let a=elapsed*1.65+i*Math.PI*2/player.drone,dx=Math.round(player.x+Math.cos(a)*48),dy=Math.round(player.y+Math.sin(a)*19);ctx.fillStyle='#251b3c';ctx.fillRect(dx-6,dy-6,12,12);ctx.fillStyle='#bda6ff';ctx.fillRect(dx-4,dy-4,8,8);ctx.fillStyle='#fff0a0';ctx.fillRect(dx-1,dy-1,2,2)}
+ }
+ // square impact fragments; no bloom or soft glows
+ for(let a of particles){ctx.globalAlpha=clamp(a.life/a.max,0,1);ctx.fillStyle=a.color;let z=Math.max(2,Math.round(a.r*1.5));ctx.fillRect(Math.round(a.x-z/2),Math.round(a.y-z/2),z,z)}ctx.globalAlpha=1;
+ for(let a of floating){ctx.globalAlpha=clamp(a.life/.8,0,1);ctx.fillStyle=a.color;ctx.font='bold 14px "Courier New",monospace';ctx.textAlign='center';ctx.fillText(a.text,Math.round(a.x),Math.round(a.y))}ctx.globalAlpha=1;
+ if(flash>0){ctx.fillStyle=`rgba(255,75,85,${flash*.32})`;ctx.fillRect(0,0,W,H)}
+ ctx.restore();
+}
+// lightweight background movement on title screens
+function idleBackdrop(){if(state==='playing')return;for(let s of stars){s.y+=s.z*.4;if(s.y>H){s.y=0;s.x=rand(0,W)}}}
+// single render loop: prevents accidental double-update/double-draw bugs after future edits
+menu();requestAnimationFrame(function frame(t){if(!last)last=t;let d=(t-last)/1000;last=t;if(state==='playing')update(d);else idleBackdrop();draw();requestAnimationFrame(frame)});
 })();
 </script>
 </body>
