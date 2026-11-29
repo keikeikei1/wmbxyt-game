@@ -157,6 +157,55 @@ function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch
 let state='menu',last=0,dt=0,elapsed=0,runScrap=0,kills=0,wave=1,waveClock=0,boss=null,spawnClock=0,shake=0,flash=0;
 let player=null,bullets=[],enemyBullets=[],enemies=[],orbs=[],particles=[],stars=[],floating=[],drones=[];
 let soundOn=true,audioCtx=null,upgradeChoices=[],lastHud=0,menuStars=[];
+let lastBossCombo=[];
+// ---- Boss 随机词条系统（A：数据结构 / 随机抽取 / 难度预算 / 互斥）----
+const AFFIXES={
+ spread:{name:'弹幕扩张',icon:'✦',color:'#ff8fb0',cost:2,cat:'攻击',tags:['pressure'],desc:'弹幕更密集，但保留躲避通道'},
+ missile:{name:'追踪导弹',icon:'◎',color:'#ff4d6d',cost:2,cat:'攻击',tags:['pressure','tracking'],desc:'发射追踪导弹，4 秒后自毁'},
+ laser:{name:'激光扫射',icon:'━',color:'#ff4d6d',cost:2,cat:'攻击',tags:['pressure','aimed'],desc:'先显示瞄准线，再发射激光'},
+ double:{name:'双重炮击',icon:'≋',color:'#e06bff',cost:2,cat:'攻击',tags:['pressure'],desc:'两轮不同角度炮击，中间可躲避'},
+ shield:{name:'能量护盾',icon:'◉',color:'#68eaff',cost:2,cat:'防御',tags:['sustain'],desc:'周期性开盾，伤害降低 70%'},
+ armor:{name:'装甲强化',icon:'▣',color:'#9db4d0',cost:1,cat:'防御',tags:['sustain'],desc:'最大生命 +25%'},
+ regen:{name:'能量恢复',icon:'✚',color:'#7dffa8',cost:1,cat:'防御',tags:['sustain'],desc:'每 8 秒恢复 2% 生命'},
+ bombard:{name:'区域轰炸',icon:'▨',color:'#ff6b4a',cost:2,cat:'控制',tags:['zone'],desc:'提前标出危险区，再轰炸'},
+ emp:{name:'电磁干扰',icon:'〰',color:'#c9a7ff',cost:1,cat:'控制',tags:['jam'],desc:'短暂干扰无人机，主炮不受影响'},
+ mine:{name:'能量地雷',icon:'✹',color:'#ffb04b',cost:1,cat:'控制',tags:['zone'],desc:'投放延时地雷，位置清晰可见'},
+ escort:{name:'召唤护卫',icon:'➹',color:'#ffb86d',cost:1,cat:'召唤',tags:['summon'],desc:'召唤少量普通敌机'},
+ minions:{name:'无人机编队',icon:'✈',color:'#85eaff',cost:2,cat:'召唤',tags:['summon'],desc:'召唤小型攻击单位'},
+ repair:{name:'维修舰',icon:'⚕',color:'#7dffa8',cost:2,cat:'召唤',tags:['summon'],desc:'召唤可击毁的维修单位'},
+ enrage:{name:'绝境反击',icon:'‼',color:'#ff597c',cost:2,cat:'狂暴',tags:['enrage'],desc:'生命低于 30% 时攻击加快'},
+ overdrive:{name:'过载核心',icon:'☢',color:'#ff2d55',cost:3,cat:'狂暴',tags:['enrage'],desc:'短暂高强度攻击，之后进入冷却'},
+};
+function tierFor(w){if(w>=12)return{name:'最终',n:3,budget:5};if(w>=9)return{name:'高阶',n:2,budget:4};if(w>=6)return{name:'精英',n:2,budget:3};return{name:'普通',n:1,budget:2}}
+function bossAffixCost(ids){return ids.reduce((s,id)=>s+(AFFIXES[id]?AFFIXES[id].cost:0),0)}
+function dangerLevel(cost){return cost>=5?{t:'极高',c:'#ff2d55'}:cost>=4?{t:'高',c:'#ff8a3c'}:cost>=3?{t:'中',c:'#ffd36a'}:{t:'低',c:'#7dffa8'}}
+function rollAffixes(tier){
+ let pool=Object.keys(AFFIXES),result=[];
+ for(let attempt=0;attempt<5;attempt++){
+  let ids=[],cost=0,tags={};
+  let shuffled=[...pool].sort(()=>Math.random()-.5);
+  for(let id of shuffled){
+   if(ids.length>=tier.n)break;
+   let a=AFFIXES[id];
+   if(cost+a.cost>tier.budget)continue;
+   let nt={};for(let t of a.tags)nt[t]=(tags[t]||0)+1;
+   if((nt.tracking||0)>1)continue;
+   if((nt.pressure||0)>2)continue;
+   if(a.tags.includes('sustain')&&ids.filter(x=>AFFIXES[x].tags.includes('sustain')).reduce((s,x)=>s+AFFIXES[x].cost,0)+a.cost>3)continue;
+   if(a.tags.includes('zone')&&((tags.zone||0)>=1||(tags.pressure||0)>1))continue;
+   if(a.tags.includes('pressure')&&(tags.zone||0)>=1&&(tags.pressure||0)>=1)continue;
+   if((nt.enrage||0)>1)continue;
+   if(a.tags.includes('enrage')&&ids.includes('missile')&&ids.includes('double'))continue;
+   if((id==='missile'||id==='double')&&ids.includes('enrage')&&ids.includes(id==='missile'?'double':'missile'))continue;
+   if((nt.summon||0)>2)continue;
+   ids.push(id);cost+=a.cost;for(let t of a.tags)tags[t]=(tags[t]||0)+1;
+  }
+  result=ids;
+  if(ids.length&&ids.join()!==lastBossCombo.join())break;
+ }
+ lastBossCombo=result;
+ return result;
+}
 let musicTimer=null,musicStep=0,hitSfxClock=0;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist2=(a,b)=>{let x=a.x-b.x,y=a.y-b.y;return x*x+y*y};
 for(let i=0;i<110;i++)stars.push({x:rand(0,W),y:rand(0,H),z:rand(.35,1.8),s:rand(.7,2.2),a:rand(.18,.85)});
@@ -198,7 +247,7 @@ function buyUpgrade(id){let u=permanent.find(x=>x.id===id),lv=save.upgrades[id]|
 function records(){state='records';hud(false);let ach=[['first','初次出击','完成一次战斗'],['ace','王牌飞行员','单局击破 30 架敌机'],['boss','钢铁猎手','击败一艘 Boss 战舰'],['survivor','深空幸存者','到达第 5 波']];showOverlay(`<div class="panel"><div class="sectionTitle"><span>▤　飞行档案</span><span class="chip">累计击破 ${fmt(save.totalKills)}</span></div><div class="miniStats"><div class="statBox"><b>${fmt(save.best)}</b><span>单局最高击破</span></div><div class="statBox"><b>${fmt(save.runs)}</b><span>总出击次数</span></div><div class="statBox"><b>${fmt(save.scrap)}</b><span>当前合金</span></div></div><div class="sectionTitle" style="margin-top:18px"><span>勋章陈列</span><small>${save.achievements.length}/${ach.length} 已解锁</small></div><div class="upgradeList">${ach.map(a=>`<div class="upgradeCard" style="cursor:default;opacity:${save.achievements.includes(a[0])?1:.48}"><span class="upgradeIcon">${save.achievements.includes(a[0])?'🏅':'🔒'}</span><span><b>${a[1]}</b><p>${a[2]}</p></span><span class="upgradeCost">${save.achievements.includes(a[0])?'已获得':'未解锁'}</span></div>`).join('')}</div><button class="ghost" id="backBtn" style="margin-top:14px">← 返回主界面</button></div>`);$('backBtn').onclick=menu}
 function unlock(id){if(!save.achievements.includes(id)){save.achievements.push(id);persist();toast('勋章解锁：'+({first:'初次出击',ace:'王牌飞行员',boss:'钢铁猎手',survivor:'深空幸存者'}[id]||'新勋章'))}}
 function newPlayer(){let h=save.upgrades.hull||0;return{x:W/2,y:H-125,targetX:W/2,targetY:H-125,hp:100*(1+h*.08),maxHp:100*(1+h*.08),damage:14,fireRate:.24*(1-(save.upgrades.reactor||0)*.03),fireClock:0,speed:420*(1+(save.upgrades.engine||0)*.04),xp:0,level:1,nextXp:9,spread:1,pierce:0,crit:.05,critMult:1.8,magnet:105,shield:0,shieldClock:0,drone:0,droneClock:[],orbBonus:0,rapidStacks:0,weaponName:'脉冲主炮',invuln:0}}
-function startRun(){startMusic();player=newPlayer();bullets=[];enemyBullets=[];enemies=[];orbs=[];particles=[];floating=[];drones=[];boss=null;wave=1;waveClock=0;spawnClock=.6;elapsed=0;runScrap=0;kills=0;shake=0;flash=0;state='playing';save.runs++;persist();hud(true);hideOverlay();$('pauseBtn').textContent='Ⅱ';$('bossHud').style.display='none';updateHud();beep(420,.1,'sawtooth');}
+function startRun(){startMusic();player=newPlayer();bullets=[];enemyBullets=[];enemies=[];orbs=[];particles=[];floating=[];drones=[];boss=null;wave=1;waveClock=0;spawnClock=.6;elapsed=0;if(new URLSearchParams(location.search).get('boss')==='3'){wave=3}runScrap=0;kills=0;shake=0;flash=0;state='playing';save.runs++;persist();hud(true);hideOverlay();$('pauseBtn').textContent='Ⅱ';$('bossHud').style.display='none';updateHud();beep(420,.1,'sawtooth');}
 function pause(){if(state==='playing'){state='paused';showOverlay(`<div class="panel" style="text-align:center;max-width:340px"><div class="brandMark" style="margin-bottom:14px">Ⅱ</div><div class="eyebrow">FLIGHT SUSPENDED</div><h2 style="font-size:23px;margin:6px 0">暂停中</h2><p style="font-size:11px;color:#96acc8;margin:8px 0 18px">战场时间已冻结。准备好后继续出击。</p><button class="primary" id="resumeBtn">继续战斗</button><button class="ghost" id="quitBtn" style="margin-top:9px">撤离并结束本局</button></div>`);$('resumeBtn').onclick=()=>{state='playing';hideOverlay();last=performance.now()};$('quitBtn').onclick=()=>endRun(false)}else if(state==='paused'){state='playing';hideOverlay();last=performance.now()}}
 $('pauseBtn').onclick=pause;$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫':'♪';if(soundOn){getAudio();startMusic();beep(600,.06)}else stopMusic()};
 function addParticle(x,y,color,n=7,power=90){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),v=rand(power*.25,power);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.25,.65),max:.65,r:rand(1.4,3.7),color})}}
@@ -206,7 +255,7 @@ function floatText(x,y,text,color='#a9eaff'){floating.push({x,y,text,color,life:
 function fire(){if(!player)return;let p=player;let n=p.spread;for(let i=0;i<n;i++){let off=(i-(n-1)/2)*13;bullets.push({x:p.x+off,y:p.y-24,vx:off*.18,vy:-690,damage:p.damage,life:1.7,pierce:p.pierce,r:4,crit:false})}if(p.drone>0){for(let i=0;i<p.drone;i++){let a=elapsed*1.6+i*Math.PI*2/p.drone;let dx=Math.cos(a)*47,dy=Math.sin(a)*18;let from={x:p.x+dx,y:p.y+dy};let target=nearestEnemy(from.x,from.y);if(target){let ang=Math.atan2(target.y-from.y,target.x-from.x);if((p.droneClock[i]||0)<=0){bullets.push({x:from.x,y:from.y,vx:Math.cos(ang)*520,vy:Math.sin(ang)*520,damage:p.damage*.42,life:1.3,pierce:0,r:3,drone:true});p.droneClock[i]=.16}}}}beep(690,.035,'square',.012)}
 function nearestEnemy(x,y){let best=null,d=Infinity;for(let e of enemies){if(e.dead)continue;let v=dist2({x,y},e);if(v<d){best=e;d=v}}if(boss){let v=dist2({x,y},boss);if(v<d){best=boss;d=v}}return best}
 function spawnEnemy(){let t=Math.random(),type=t<.52?'scout':t<.78?'weaver':t<.93?'brute':'sniper';let scale=1+(wave-1)*.17;let cfg={scout:[22,27,65,12,13],weaver:[17,24,95,15,15],brute:[48,80,30,27,30],sniper:[25,37,46,11,23]}[type];enemies.push({type,x:rand(40,W-40),y:-40,hp:cfg[0]*scale,maxHp:cfg[0]*scale,speed:cfg[2]+wave*2,damage:cfg[3],r:cfg[1],fire:rand(1.4,3.6),phase:rand(0,7),amp:type==='weaver'?rand(38,76):0,baseX:0,points:cfg[4],score:1,flash:0});enemies[enemies.length-1].baseX=enemies[enemies.length-1].x}
-function spawnBoss(){boss={x:W/2,y:-100,targetY:150,hp:820+wave*160,maxHp:820+wave*160,phase:0,fire:1.2,pattern:0,move:0,r:76,name:wave%6===0?'虚空母舰':'收割者级重型战舰'};$('bossHud').style.display='block';$('bossName').textContent=boss.name.toUpperCase()+' · BOSS';toast('警告：检测到大型敌方信号');beep(110,.65,'sawtooth',.055);}
+function spawnBoss(){let tier=tierFor(wave),ids=rollAffixes(tier);boss={x:W/2,y:-100,targetY:150,hp:820+wave*160,maxHp:820+wave*160,phase:0,fire:1.2,pattern:0,move:0,r:76,name:wave%6===0?'虚空母舰':'收割者级重型战舰',tier,affixes:ids,afx:{}};if(ids.includes('armor')){boss.maxHp=Math.round(boss.maxHp*1.25);boss.hp=boss.maxHp}$('bossHud').style.display='block';$('bossName').textContent=boss.name.toUpperCase()+' · BOSS';toast('警告：检测到大型敌方信号');beep(110,.65,'sawtooth',.055);}
 function enemyShoot(e){let dx=player.x-e.x,dy=player.y-e.y,a=Math.atan2(dy,dx);let speed=e.type==='sniper'?330:255;if(e.type==='brute'){for(let j=-1;j<=1;j++)enemyBullets.push({x:e.x,y:e.y+12,vx:Math.cos(a+j*.25)*speed,vy:Math.sin(a+j*.25)*speed,r:6,damage:e.damage,color:'#ff5e8a'})}else if(e.type==='weaver'){for(let j=-1;j<=1;j++)enemyBullets.push({x:e.x,y:e.y+7,vx:Math.cos(a+j*.16)*speed,vy:Math.sin(a+j*.16)*speed,r:4,damage:e.damage,color:'#ed80ff'})}else enemyBullets.push({x:e.x,y:e.y+10,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:4,damage:e.damage,color:'#ff718b'});}
 function bossShoot(){if(!boss)return;let b=boss;if(b.pattern%3===0){for(let i=-3;i<=3;i++){let a=Math.PI/2+i*.19;enemyBullets.push({x:b.x,y:b.y+42,vx:Math.cos(a)*235,vy:Math.sin(a)*235,r:6,damage:15,color:'#ff6597'})}}else if(b.pattern%3===1){let a=Math.atan2(player.y-b.y,player.x-b.x);for(let i=-1;i<=1;i++)enemyBullets.push({x:b.x,y:b.y+38,vx:Math.cos(a+i*.13)*330,vy:Math.sin(a+i*.13)*330,r:7,damage:18,color:'#e06bff'})}else{for(let i=0;i<12;i++){let a=i*Math.PI/6+elapsed*.3;enemyBullets.push({x:b.x,y:b.y+25,vx:Math.cos(a)*190,vy:Math.sin(a)*190,r:5,damage:12,color:'#ad8aff'})}}b.pattern++;beep(170,.1,'sawtooth',.025)}
 function dropOrb(x,y,value=1){orbs.push({x,y,vx:rand(-28,28),vy:rand(34,62),value,r:7,phase:rand(0,6),type:'coin'})}
