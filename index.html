@@ -734,6 +734,21 @@ function drawBossFx(){
  for(let m of(a.mines||[])){let prog=clamp((m.t-1)/3,0,1),r=Math.round(m.r+prog*8);ctx.strokeStyle=m.t<1?'#F87808':'#F83800';ctx.lineWidth=2;ctx.beginPath();ctx.arc(Math.round(m.x),Math.round(m.y),r,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#F83800';ctx.beginPath();ctx.arc(Math.round(m.x),Math.round(m.y),6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#F8B800';ctx.fillRect(Math.round(m.x)-1,Math.round(m.y)-8,2,16);ctx.fillRect(Math.round(m.x)-8,Math.round(m.y)-1,16,2)}
  for(let e of enemies){if(e.type==='repair'){ctx.strokeStyle='rgba(125,255,168,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Math.round(e.x),Math.round(e.y));ctx.lineTo(Math.round(b.x),Math.round(b.y));ctx.stroke();ctx.fillStyle='#58D854';ctx.font='bold 12px "Courier New",monospace';ctx.textAlign='center';ctx.fillText('+',Math.round(e.x),Math.round(e.y-32))}}
  if(a.od&&a.od.state==='warn'){ctx.strokeStyle='#F83800';ctx.lineWidth=4;ctx.strokeRect(Math.round(b.x-88),Math.round(b.y-56),176,112)} if(a.gravOn>0){for(let g=0;g<3;g++){let gr=110-((elapsed*90+g*40)%110);ctx.strokeStyle='rgba(184,184,248,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(Math.round(b.x),Math.round(b.y),gr,0,Math.PI*2);ctx.stroke()}}
+ // ---- 补全：剩余 9 个词条的专属视觉 ----
+ if(b.affixes.includes('armor')){ctx.strokeStyle='rgba(188,188,188,.55)';ctx.lineWidth=2;ctx.strokeRect(Math.round(b.x-92),Math.round(b.y-60),184,120)}
+ if(b.affixes.includes('double')&&a.volleyT>0){ctx.strokeStyle=Math.floor(elapsed*10)%2?'#D800CC':'#F85898';ctx.lineWidth=3;ctx.strokeRect(Math.round(b.x-88),Math.round(b.y-56),176,112)}
+ if(b.affixes.includes('emp')&&(a.empT||0)>7&&!(a.jamT>0)){ctx.strokeStyle='rgba(184,184,248,.5)';ctx.lineWidth=2;ctx.strokeRect(Math.round(b.x-96),Math.round(b.y-64),192,128)}
+ if(b.affixes.includes('enrage')&&a.enraged){ctx.fillStyle='rgba(248,56,0,.08)';ctx.beginPath();ctx.arc(Math.round(b.x),Math.round(b.y),b.r+20,0,Math.PI*2);ctx.fill()}
+ let afxIcons=[];
+ if(b.affixes.includes('spread'))afxIcons.push(['✦','#F85898']);
+ if(b.affixes.includes('double')&&a.volleyT>0)afxIcons.push(['II','#D800CC']);
+ if(b.affixes.includes('regen')&&(a.regenT||0)>6)afxIcons.push(['+','#58D854']);
+ if(b.affixes.includes('emp')&&a.jamT>0)afxIcons.push(['〰','#B8B8F8']);
+ if(b.affixes.includes('escort')&&(a.summonT||0)>10)afxIcons.push(['➹','#F87808']);
+ if(b.affixes.includes('minions')&&(a.minionT||0)>12)afxIcons.push(['✈','#A4E4FC']);
+ if(b.affixes.includes('enrage')&&a.enraged)afxIcons.push(['‼','#F83800']);
+ afxIcons.forEach((ic,i)=>{let x=Math.round(b.x+(i-(afxIcons.length-1)/2)*16);ctx.fillStyle=ic[1];ctx.font='bold 12px "Courier New",monospace';ctx.textAlign='center';ctx.fillText(ic[0],x,Math.round(b.y-66))});
+ if(b.affixes.includes('mark')&&player&&player.markUntil>elapsed){ctx.strokeStyle='#F83800';ctx.lineWidth=2;ctx.beginPath();ctx.arc(Math.round(player.x),Math.round(player.y),22,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(Math.round(player.x)-28,Math.round(player.y));ctx.lineTo(Math.round(player.x)-14,Math.round(player.y));ctx.moveTo(Math.round(player.x)+14,Math.round(player.y));ctx.lineTo(Math.round(player.x)+28,Math.round(player.y));ctx.moveTo(Math.round(player.x),Math.round(player.y)-28);ctx.lineTo(Math.round(player.x),Math.round(player.y)-14);ctx.moveTo(Math.round(player.x),Math.round(player.y)+14);ctx.lineTo(Math.round(player.x),Math.round(player.y)+28);ctx.stroke()}
 }
 function drawCoin(o){
  const gold=['...KKK...','..KGGGK..','.KGGGGGK.','KGGYGGYGGK','KGGYYYYGGK','KGGYGGYGGK','.KGGGGGK.','..KGGGK..','...KKK...'];
