@@ -228,9 +228,9 @@ const CONFIG={
   evoThreshold:6,
   EVO:{fission:{dmgPct:.8,radius:170},formation:{dmgBonus:.6,dmgPerDrone:.2},tempo:{maxStacks:5,windowSec:3},pulse:{cooldown:8,radius:260,dmgMult:10}}},
  // 终极改造 P2：数值集中管理（调平衡只改这里）
- ULTIMATE:{dawnbreaker:{dmgMult:2,radius:14,fireRateMult:1.6},scattershot:{split:3,fireRateMult:.8,dmgMult:.6},mothership:{dmgMult:1.2,empSec:5},swarm:{interval:6,beeDmgMult:1.5,beeRadius:90,droneDmgMult:.5},oneshot:{critMult:4,critRateMult:.5,nonCritMult:.7},chain:{chainDmgMult:.6,baseDmgMult:.8},prism:{reflectChance:.5,shieldCap:4},overload:{radius:340,dmgMult:12,invulnSec:1,shieldCap:4,regenSec:14}},
- // 能量屏障流平衡：每层屏障 +30% 主炮伤害（满 5 层 +150%）
- SHIELD_DMG_PER_LAYER:.3,
+ ULTIMATE:{dawnbreaker:{dmgMult:1.8,radius:14,fireRateMult:1.6},scattershot:{split:3,fireRateMult:.8,dmgMult:.6},mothership:{dmgMult:1.2,empSec:5},swarm:{interval:6,beeDmgMult:1.5,beeRadius:90,droneDmgMult:.5},oneshot:{critMult:4,critRateMult:.5,nonCritMult:.7},chain:{chainDmgMult:.6,baseDmgMult:.8},prism:{reflectChance:.5,shieldCap:4},overload:{radius:340,dmgMult:12,invulnSec:1,shieldCap:4,regenSec:14}},
+ // 能量屏障流平衡：每层屏障 +45% 主炮伤害（满 5 层 +225%）
+ SHIELD_DMG_PER_LAYER:.45,
  // 暴击流补卡数值（玩家词条 P0）
  CRITNEW:{critDmgMult:.6,lockOnCrit:.1},
 };
@@ -297,7 +297,7 @@ const upgradePool=[
  {id:'rate',name:'射速提升',icon:'⚡',rarity:'火力',desc:'主炮射速提高 18%。',apply:p=>p.fireRate=Math.max(.075,p.fireRate*.82)},
  {id:'spread',name:'双发子弹',icon:'✴️',rarity:'火力',desc:'多打出一道子弹。',apply:p=>p.spread=Math.min(5,p.spread+1)},
  {id:'pierce',name:'穿透弹',icon:'🔱',rarity:'火力',desc:'子弹可额外穿透 1 个敌人。',apply:p=>p.pierce=Math.min(4,p.pierce+1)},
- {id:'shield',name:'能量屏障',icon:'🛡️',rarity:'防御',desc:'多一层能量屏障，能挡一次伤害。每层屏障让主炮伤害 +30%。2 层起放冲击波，层数越高越快越大；5 层掉 1 层时 3 秒恢复。',apply:p=>p.shield=Math.min(shieldCap(),p.shield+1)},
+ {id:'shield',name:'能量屏障',icon:'🛡️',rarity:'防御',desc:'多一层能量屏障，能挡一次伤害。每层屏障让主炮伤害 +45%。2 层起放冲击波，层数越高越快越大；5 层掉 1 层时 3 秒恢复。',apply:p=>p.shield=Math.min(shieldCap(),p.shield+1)},
  {id:'repair',name:'紧急回血',icon:'💚',rarity:'防御',desc:'马上恢复 35% 血量。',apply:p=>p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.35)},
  {id:'magnet',name:'能量吸附',icon:'🧲',rarity:'特殊',desc:'吸能量球的范围变大 55%。',apply:p=>p.magnet+=75},
  {id:'drone',name:'蜂群无人机',icon:'🛰️',rarity:'无人机',desc:'多一架无人机，自动打敌人。',apply:p=>p.drone=Math.min(4,p.drone+1)},
@@ -320,7 +320,7 @@ const SCHOOLS={
 };
 const CORE_BY_SCHOOL={pierce:'fission',drone:'formation',crit:'tempo',shield:'pulse'};
 const ULTIMATE_BY_SCHOOL={pierce:['dawnbreaker','scattershot'],drone:['mothership','swarm'],crit:['oneshot','chain'],shield:['prism','overload']};
-const ULTIMATE_DEFS={dawnbreaker:{name:'巨型破晓弹',icon:'☄',desc:'全部散射合成 1 发巨弹，伤害 ×散射数 ×2，穿透无限。射速变慢 1.6 倍。'},mothership:{name:'母舰编队',icon:'🛸',desc:'全部僚机合成 1 架重型母舰，子弹穿透、伤害为主炮 ×1.2。EMP 离线 5 秒。'},oneshot:{name:'一击必杀',icon:'🎯',desc:'暴击伤害 ×4。暴击率减半，非暴击伤害 -30%。'},prism:{name:'棱镜屏障',icon:'🔷',desc:'能量屏障变棱镜，敌弹 50% 原路反弹。失去每层 +30% 主炮伤害，屏障上限 -1。'},scattershot:{name:'霰射风暴',icon:'🌧',desc:'每发子弹分裂成 3 发扇形弹，射速 +25%。单发伤害 -40%，穿透归零。'},swarm:{name:'蜂群自爆',icon:'🐝',desc:'每 6 秒每架僚机放出一只自爆蜂，撞敌爆炸（范围 90，伤害为主炮 ×1.5）。僚机平时开火伤害 -50%。'},chain:{name:'连锁暴击',icon:'⛓',desc:'暴击时伤害传导到最近的另一敌机（60% 伤害，不暴击）。基础伤害 -20%。'},overload:{name:'过载屏障',icon:'💥',desc:'能量屏障被击破时释放大冲击波（半径 340、伤害 12 倍主炮）并获得 1 秒无敌。屏障上限 -1，屏障回复间隔 8 秒→14 秒。'}};
+const ULTIMATE_DEFS={dawnbreaker:{name:'巨型破晓弹',icon:'☄',desc:'全部散射合成 1 发巨弹，伤害 ×散射数 ×1.8，穿透无限。射速变慢 1.6 倍。'},mothership:{name:'母舰编队',icon:'🛸',desc:'全部僚机合成 1 架重型母舰，子弹穿透、伤害为主炮 ×1.2。EMP 离线 5 秒。'},oneshot:{name:'一击必杀',icon:'🎯',desc:'暴击伤害 ×4。暴击率减半，非暴击伤害 -30%。'},prism:{name:'棱镜屏障',icon:'🔷',desc:'能量屏障变棱镜，敌弹 50% 原路反弹。失去每层 +30% 主炮伤害，屏障上限 -1。'},scattershot:{name:'霰射风暴',icon:'🌧',desc:'每发子弹分裂成 3 发扇形弹，射速 +25%。单发伤害 -40%，穿透归零。'},swarm:{name:'蜂群自爆',icon:'🐝',desc:'每 6 秒每架僚机放出一只自爆蜂，撞敌爆炸（范围 90，伤害为主炮 ×1.5）。僚机平时开火伤害 -50%。'},chain:{name:'连锁暴击',icon:'⛓',desc:'暴击时伤害传导到最近的另一敌机（60% 伤害，不暴击）。基础伤害 -20%。'},overload:{name:'过载屏障',icon:'💥',desc:'能量屏障被击破时释放大冲击波（半径 340、伤害 12 倍主炮）并获得 1 秒无敌。屏障上限 -1，屏障回复间隔 8 秒→14 秒。'}};
 function shieldCap(){return hasUltimate('prism')?CONFIG.ULTIMATE.prism.shieldCap:hasUltimate('overload')?CONFIG.ULTIMATE.overload.shieldCap:5}
 function coreVal(cid,key){let C=CONFIG.CORE;if(eggState.evolvedCores.has(cid)&&C.EVO&&C.EVO[cid]&&C.EVO[cid][key]!==undefined)return C.EVO[cid][key];return C[cid][key]} // 进化后的核心卡用 EVO 数值
 function applyUltimate(uid){let p=player,U=CONFIG.ULTIMATE;let second=!!eggState.ultimate;if(!second)eggState.ultimate=uid;else eggState.ultimate2=uid;if(uid==='dawnbreaker'){p.fireRate*=U.dawnbreaker.fireRateMult}else if(uid==='mothership'){p.drone=1;p.droneClock=[0]}else if(uid==='oneshot'){p.critMult=Math.max(p.critMult,U.oneshot.critMult);p.crit*=U.oneshot.critRateMult}else if(uid==='prism'){p.shield=Math.min(U.prism.shieldCap,p.shield)}else if(uid==='scattershot'){p.fireRate*=U.scattershot.fireRateMult}else if(uid==='swarm'){p.swarmClock=U.swarm.interval}else if(uid==='overload'){p.shield=Math.min(U.overload.shieldCap,p.shield);if(p.shieldRegen>0)p.shieldRegen=U.overload.regenSec}toast((second?'二重终极：':'终极改造：')+ULTIMATE_DEFS[uid].name+'！');let uc={dawnbreaker:'#F8D800',scattershot:'#3CBCFC',mothership:'#F8D800',swarm:'#F8C800',oneshot:'#F83800',chain:'#F8D800',prism:'#D800CC',overload:'#F87808'}[uid]||'#D800CC';addParticle(p.x,p.y,uc,30,320);addRing(p.x,p.y,uc,120,.6);flash=Math.max(flash,.25);beep(880,.2,'triangle',.06);setTimeout(()=>beep(1174,.25,'triangle',.06),120);setTimeout(()=>beep(1568,.35,'triangle',.06),240)}
@@ -695,9 +695,18 @@ function drawSpecials(){
   if(s.hp<s.maxHp){ctx.fillStyle='#000000';ctx.fillRect(Math.round(s.x-26),Math.round(s.y-s.r-14),52,5);ctx.fillStyle=s.kind==='unknown'?'#D800CC':'#B8B8F8';ctx.fillRect(Math.round(s.x-26),Math.round(s.y-s.r-14),Math.round(52*clamp(s.hp/s.maxHp,0,1)),5)}
  }
 }
+const spriteCache=new Map();
 function drawPixelSprite(x,y,rows,palette,pixelSize){
- const w=Math.max(...rows.map(row=>row.length)),h=rows.length,ox=Math.round(x-w*pixelSize/2),oy=Math.round(y-h*pixelSize/2);
- for(let r=0;r<h;r++){const row=rows[r],pad=Math.floor((w-row.length)/2);for(let c=0;c<row.length;c++){const ch=row[c];if(ch==='.'||!palette[ch])continue;ctx.fillStyle=palette[ch];ctx.fillRect(ox+(pad+c)*pixelSize,oy+r*pixelSize,pixelSize,pixelSize)}}
+ const w=Math.max(...rows.map(row=>row.length)),h=rows.length;
+ const key=rows.join('|')+'#'+pixelSize+'#'+Object.keys(palette).sort().map(k=>k+palette[k]).join(',');
+ let cv=spriteCache.get(key);
+ if(!cv){
+  cv=document.createElement('canvas');cv.width=w*pixelSize;cv.height=h*pixelSize;
+  const c2=cv.getContext('2d');
+  for(let r=0;r<h;r++){const row=rows[r],pad=Math.floor((w-row.length)/2);for(let c=0;c<row.length;c++){const ch=row[c];if(ch==='.'||!palette[ch])continue;c2.fillStyle=palette[ch];c2.fillRect((pad+c)*pixelSize,r*pixelSize,pixelSize,pixelSize)}}
+  spriteCache.set(key,cv);
+ }
+ ctx.drawImage(cv,Math.round(x-w*pixelSize/2),Math.round(y-h*pixelSize/2));
 }
 function drawShip(x,y,scale=1,color='#A4E4FC',enemy=false,type='scout',flash=0){
  const key=enemy?(type==='brute'||type==='bomber'?'brute':type==='weaver'||type==='repair'?'weaver':type==='sniper'?'sniper':type==='splitter'?'splitter':type==='charger'?'charger':type==='mini'?'mini':'scout'):'player';
