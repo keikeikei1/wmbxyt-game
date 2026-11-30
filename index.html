@@ -304,7 +304,7 @@ const upgradePool=[
  {id:'crit',name:'暴击提升',icon:'🎯',rarity:'特殊',desc:'暴击率 +8%，暴击伤害 +15%。',apply:p=>{p.crit=Math.min(.55,p.crit+.08);p.critMult+=.15}},
  {id:'critDmg',name:'暴击伤害提升',nameKey:'critDmgName',icon:'💥',rarity:'暴击',desc:'暴击伤害 +60%。',descKey:'critDmgDesc',apply:p=>p.critMult=Math.min(4,p.critMult+CONFIG.CRITNEW.critDmgMult)},
  {id:'lockOn',name:'锁定瞄准',nameKey:'lockOnName',icon:'🎯',rarity:'暴击',desc:'暴击率 +10%。',descKey:'lockOnDesc',apply:p=>p.crit=Math.min(.55,p.crit+CONFIG.CRITNEW.lockOnCrit)},
- {id:'speed',name:'移动加速',icon:'🚀',rarity:'特殊',desc:'跑得更快（+12%），捡东西的范围也变大一点。',apply:p=>{p.speed*=1.12;p.magnet+=18}},
+ {id:'speed',name:'移动加速',icon:'🚀',rarity:'特殊',desc:'跑得更快（+12%）。',apply:p=>p.speed*=1.12},
  {id:'overdrive',name:'全面强化',icon:'🔋',rarity:'特殊',desc:'伤害 +15%，射速 +12%。',apply:p=>{p.damage*=1.15;p.fireRate=Math.max(.075,p.fireRate*.89)}},
  {id:'droneDmg',name:'无人机伤害提升',nameKey:'droneDmgName',icon:'⚙️',rarity:'无人机',desc:'无人机打出的子弹伤害提高 25%。',descKey:'droneDmgDesc',apply:p=>p.droneDmgMult=Math.min(2,(p.droneDmgMult||1)*1.25)},
  {id:'droneRate',name:'无人机射速提升',nameKey:'droneRateName',icon:'💨',rarity:'无人机',desc:'无人机开火更快，两次射击间隔缩短 15%。',descKey:'droneRateDesc',apply:p=>p.droneRate=Math.max(.07,(p.droneRate||.16)*.85)},
