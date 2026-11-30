@@ -5,12 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="星际突围：一款触控操作、自动开火、随机升级的竖屏弹幕射击小游戏。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="星际突围 · SKYBREAK">
+<meta property="og:description" content="触控操作、自动开火、随机升级的竖屏弹幕射击小游戏。">
+<meta property="og:url" content="https://wmbxyt.cc.cd/">
+<meta property="og:image" content="https://wmbxyt.cc.cd/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>星际突围 · SKYBREAK</title>
 <style>
 /* ===== CSS §A  基础与变量 ===== */
 :root{color-scheme:dark;--bg:#000000;--panel:rgba(12,23,43,.92);--line:rgba(127,190,255,.2);--cyan:#3CBCFC;--gold:#BCBCBC;--muted:#BCBCBC;--pink:#F85898;--green:#58F898}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000000;font-family:"Courier New",ui-monospace,monospace;color:#FCFCFC;touch-action:manipulation}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000000;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";color:#FCFCFC;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 /* ===== CSS §B  布局 ===== */
 #app{height:100dvh;min-height:100%;width:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 10%,#000000 0,#000000 42%,#000000 100%);}
@@ -90,12 +100,12 @@ h1{font-size:32px;letter-spacing:2px;margin:4px 0 1px;line-height:1.1;text-shado
 @media(min-width:600px){#gameShell{border-radius:3px;}}
 /* === SKYBREAK / 16-bit arcade visual pass === */
 :root{color-scheme:dark;--bg:#000000;--panel:#000000;--line:#7C7C7C;--cyan:#3CBCFC;--gold:#F8C800;--muted:#BCBCBC;--pink:#F85898;--green:#58F898}
-html,body{background:#000000;color:#F8F8F8;font-family:"Courier New",ui-monospace,monospace;}
+html,body{background:#000000;color:#F8F8F8;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";}
 #app{background:#000000;}
 #gameShell{background:#000000;border:3px solid #7C7C7C;box-shadow:0 0 0 3px #000000,0 14px 48px #000;}
 canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
 #topHud{padding:10px 11px 0;}
-.hudPill{background:#000000;border:2px solid #7C7C7C;border-radius:2px;padding:6px 8px;backdrop-filter:none;box-shadow:inset 0 -3px #000000;font-family:"Courier New",monospace;color:#F8D8F8;}
+.hudPill{background:#000000;border:2px solid #7C7C7C;border-radius:2px;padding:6px 8px;backdrop-filter:none;box-shadow:inset 0 -3px #000000;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";color:#F8D8F8;}
 .hudPill b{color:#F8F8F8;font-size:15px;letter-spacing:1px;}
 .hudLabel{color:#A4E4FC;letter-spacing:1.4px;font-weight:700;}
 #healthWrap,#xpWrap,#bossBar{border-radius:0;border:1px solid #7C7C7C;background:#000000;}
@@ -110,7 +120,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
 .brand{margin-bottom:14px;}
 .brandMark{width:58px;height:58px;border-radius:3px;background:#000000;border:3px solid #A4E4FC;display:grid;place-items:center;box-shadow:4px 4px 0 #000000;font-size:30px;transform:none;color:#F8B800;}
 .eyebrow{color:#A4E4FC;font-family:inherit;font-size:9px;letter-spacing:2px;font-weight:900;}
-h1{font-family:Impact,"Arial Black","Courier New",monospace;color:#F8F8F8;font-size:34px;letter-spacing:3px;text-shadow:3px 3px 0 #7C7C7C;margin:5px 0 2px;}
+h1{font-family:Impact,"Arial Black",ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";color:#F8F8F8;font-size:34px;letter-spacing:3px;text-shadow:3px 3px 0 #7C7C7C;margin:5px 0 2px;}
 .subTitle{color:#B8B8F8;font-family:inherit;letter-spacing:3px;}
 .tagline{color:#F8D8F8;}
 .primary,.secondary,.ghost{border-radius:2px;font-family:inherit;letter-spacing:1px;font-weight:900;transition:transform .08s,filter .08s;box-shadow:0 4px 0 #000000;}
@@ -185,6 +195,10 @@ body.autotest #overlay,body.autotest #topHud,body.autotest #hudActions,body.auto
 // §1  基础与工具
 // ============================================================
 const W=480,H=800,canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const DPR=Math.min(window.devicePixelRatio||1,2);
+canvas.width=W*DPR;
+canvas.height=H*DPR;
+ctx.setTransform(DPR,0,0,DPR,0,0);
 const $=id=>document.getElementById(id);
 const overlay=$('overlay'),topHud=$('topHud'),bottomHint=$('bottomHint');
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist2=(a,b)=>{let x=a.x-b.x,y=a.y-b.y;return x*x+y*y};
@@ -686,11 +700,11 @@ let keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true
 // ============================================================
 function drawSpecials(){
  for(let s of eggState.specials){
-  if(s.aimT>0){ctx.strokeStyle='rgba(255,90,90,.7)';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(Math.round(s.x),Math.round(s.y));ctx.lineTo(Math.round(s.aimX),Math.round(s.aimY));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#F85898';ctx.font='bold 13px "Courier New",monospace';ctx.textAlign='center';ctx.fillText('!',Math.round(s.aimX),Math.round(s.aimY-12))}
+  if(s.aimT>0){ctx.strokeStyle='rgba(255,90,90,.7)';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(Math.round(s.x),Math.round(s.y));ctx.lineTo(Math.round(s.aimX),Math.round(s.aimY));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#F85898';ctx.font='bold 13px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.fillText('!',Math.round(s.aimX),Math.round(s.aimY-12))}
   if(s.kind==='unknown'&&s.sweepWarn>0){let blink=Math.floor(elapsed*8)%2;ctx.fillStyle='rgba(255,94,138,.14)';ctx.fillRect(0,Math.round(s.sweepY-30),W,60);ctx.strokeStyle=blink?'#F83800':'#F87808';ctx.lineWidth=2;ctx.strokeRect(0,Math.round(s.sweepY-30),W,60)}
   let jx=s.kind==='ghost'?Math.round(rand(-4,4)):0;
   if(s.kind==='unknown'){ctx.save();ctx.translate(Math.round(s.x),Math.round(s.y));ctx.rotate(s.phase*.4);ctx.strokeStyle=s.blinkWarn>0?(Math.floor(elapsed*10)%2?'#FCFCFC':'#D800CC'):'#D800CC';ctx.lineWidth=s.blinkWarn>0?5:3;ctx.beginPath();for(let i=0;i<6;i++){let a=i*Math.PI/3;let px=Math.cos(a)*s.r,py=Math.sin(a)*s.r;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.stroke();ctx.fillStyle='#000000';ctx.fill();ctx.fillStyle=Math.floor(elapsed*4)%2?'#D800CC':'#F85898';ctx.beginPath();ctx.arc(0,0,14+Math.sin(s.t*3)*3,0,Math.PI*2);ctx.fill();ctx.restore()}
-  else if(s.kind==='ghost'){ctx.save();ctx.globalAlpha=.55+Math.sin(s.t*9)*.25;ctx.translate(Math.round(s.x)+jx,Math.round(s.y));ctx.strokeStyle='#D800CC';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,s.r,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#D800CC';ctx.font='bold 15px "Courier New",monospace';ctx.textAlign='center';ctx.fillText('NULL',0,5);ctx.restore()}
+  else if(s.kind==='ghost'){ctx.save();ctx.globalAlpha=.55+Math.sin(s.t*9)*.25;ctx.translate(Math.round(s.x)+jx,Math.round(s.y));ctx.strokeStyle='#D800CC';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,s.r,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#D800CC';ctx.font='bold 15px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.fillText('NULL',0,5);ctx.restore()}
   else{drawShip(s.x,s.y,s.kind==='remnant'?1.3:1,'',true,s.kind==='remnant'?'brute':'scout',0);ctx.strokeStyle=s.kind==='anomaly-lone'?'rgba(255,217,130,.95)':'rgba(233,213,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(Math.round(s.x),Math.round(s.y),Math.round(s.r+7),0,Math.PI*2);ctx.stroke()}
   if(s.hp<s.maxHp){ctx.fillStyle='#000000';ctx.fillRect(Math.round(s.x-26),Math.round(s.y-s.r-14),52,5);ctx.fillStyle=s.kind==='unknown'?'#D800CC':'#B8B8F8';ctx.fillRect(Math.round(s.x-26),Math.round(s.y-s.r-14),Math.round(52*clamp(s.hp/s.maxHp,0,1)),5)}
  }
@@ -735,13 +749,13 @@ function drawBoss(){
 }
 function drawBossFx(){
  if(!boss)return;let b=boss,a=b.afx;if(!a)return;
- if(a.shieldOn){ctx.strokeStyle='#3CBCFC';ctx.lineWidth=3;ctx.strokeRect(Math.round(b.x-86),Math.round(b.y-54),172,108);ctx.fillStyle='#3CBCFC';ctx.font='bold 11px "Courier New",monospace';ctx.textAlign='center';ctx.fillText('SHIELD',Math.round(b.x),Math.round(b.y-60))}
+ if(a.shieldOn){ctx.strokeStyle='#3CBCFC';ctx.lineWidth=3;ctx.strokeRect(Math.round(b.x-86),Math.round(b.y-54),172,108);ctx.fillStyle='#3CBCFC';ctx.font='bold 11px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.fillText('SHIELD',Math.round(b.x),Math.round(b.y-60))}
  let L=a.laser;if(L){if(L.state==='aim'){ctx.strokeStyle=Math.floor(elapsed*10)%2?'#F83800':'#F85898';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Math.round(b.x),Math.round(b.y+20));ctx.lineTo(Math.round(L.x),Math.round(L.y));ctx.stroke()}else if(L.state==='fire'){ctx.strokeStyle='#F83800';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(Math.round(b.x),Math.round(b.y+20));ctx.lineTo(Math.round(L.x),Math.round(L.y));ctx.stroke();ctx.strokeStyle='#FCFCFC';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(Math.round(b.x),Math.round(b.y+20));ctx.lineTo(Math.round(L.x),Math.round(L.y));ctx.stroke()}}
- let C=a.charge;if(C&&C.state==='aim'){ctx.strokeStyle=Math.floor(elapsed*10)%2?'#F83800':'#F85898';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(Math.round(b.x),Math.round(b.y+20));ctx.lineTo(Math.round(C.tx),Math.round(C.ty));ctx.stroke();ctx.fillStyle='#F83800';ctx.font='bold 12px "Courier New",monospace';ctx.textAlign='center';ctx.fillText('!',Math.round(C.tx),Math.round(C.ty-14))}
- if(b.affixes.includes('missile')&&a.missileT>=4&&a.missileT<4.5){ctx.strokeStyle=Math.floor(elapsed*12)%2?'#F83800':'#F87808';ctx.lineWidth=3;ctx.strokeRect(Math.round(b.x-88),Math.round(b.y-56),176,112);ctx.fillStyle='#F83800';ctx.font='bold 11px "Courier New",monospace';ctx.textAlign='center';ctx.fillText('!',Math.round(b.x+95),Math.round(b.y))}
- for(let z of(a.bombs||[])){ctx.fillStyle='rgba(255,80,60,.18)';ctx.fillRect(Math.round(z.x-z.w/2),Math.round(z.y-z.h/2),z.w,z.h);ctx.strokeStyle=Math.floor(elapsed*8)%2?'#F83800':'#F87808';ctx.lineWidth=3;ctx.strokeRect(Math.round(z.x-z.w/2),Math.round(z.y-z.h/2),z.w,z.h);ctx.fillStyle='#F85898';ctx.font='bold 12px "Courier New",monospace';ctx.textAlign='center';ctx.fillText('!',Math.round(z.x),Math.round(z.y+4))}
+ let C=a.charge;if(C&&C.state==='aim'){ctx.strokeStyle=Math.floor(elapsed*10)%2?'#F83800':'#F85898';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(Math.round(b.x),Math.round(b.y+20));ctx.lineTo(Math.round(C.tx),Math.round(C.ty));ctx.stroke();ctx.fillStyle='#F83800';ctx.font='bold 12px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.fillText('!',Math.round(C.tx),Math.round(C.ty-14))}
+ if(b.affixes.includes('missile')&&a.missileT>=4&&a.missileT<4.5){ctx.strokeStyle=Math.floor(elapsed*12)%2?'#F83800':'#F87808';ctx.lineWidth=3;ctx.strokeRect(Math.round(b.x-88),Math.round(b.y-56),176,112);ctx.fillStyle='#F83800';ctx.font='bold 11px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.fillText('!',Math.round(b.x+95),Math.round(b.y))}
+ for(let z of(a.bombs||[])){ctx.fillStyle='rgba(255,80,60,.18)';ctx.fillRect(Math.round(z.x-z.w/2),Math.round(z.y-z.h/2),z.w,z.h);ctx.strokeStyle=Math.floor(elapsed*8)%2?'#F83800':'#F87808';ctx.lineWidth=3;ctx.strokeRect(Math.round(z.x-z.w/2),Math.round(z.y-z.h/2),z.w,z.h);ctx.fillStyle='#F85898';ctx.font='bold 12px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.fillText('!',Math.round(z.x),Math.round(z.y+4))}
  for(let m of(a.mines||[])){let prog=clamp((m.t-1)/3,0,1),r=Math.round(m.r+prog*8);ctx.strokeStyle=m.t<1?'#F87808':'#F83800';ctx.lineWidth=2;ctx.beginPath();ctx.arc(Math.round(m.x),Math.round(m.y),r,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#F83800';ctx.beginPath();ctx.arc(Math.round(m.x),Math.round(m.y),6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#F8B800';ctx.fillRect(Math.round(m.x)-1,Math.round(m.y)-8,2,16);ctx.fillRect(Math.round(m.x)-8,Math.round(m.y)-1,16,2)}
- for(let e of enemies){if(e.type==='repair'){ctx.strokeStyle='rgba(125,255,168,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Math.round(e.x),Math.round(e.y));ctx.lineTo(Math.round(b.x),Math.round(b.y));ctx.stroke();ctx.fillStyle='#58D854';ctx.font='bold 12px "Courier New",monospace';ctx.textAlign='center';ctx.fillText('+',Math.round(e.x),Math.round(e.y-32))}}
+ for(let e of enemies){if(e.type==='repair'){ctx.strokeStyle='rgba(125,255,168,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Math.round(e.x),Math.round(e.y));ctx.lineTo(Math.round(b.x),Math.round(b.y));ctx.stroke();ctx.fillStyle='#58D854';ctx.font='bold 12px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.fillText('+',Math.round(e.x),Math.round(e.y-32))}}
  if(a.od&&a.od.state==='warn'){ctx.strokeStyle='#F83800';ctx.lineWidth=4;ctx.strokeRect(Math.round(b.x-88),Math.round(b.y-56),176,112)} if(a.gravOn>0){for(let g=0;g<3;g++){let gr=110-((elapsed*90+g*40)%110);ctx.strokeStyle='rgba(184,184,248,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(Math.round(b.x),Math.round(b.y),gr,0,Math.PI*2);ctx.stroke()}}
  // ---- 补全：剩余 9 个词条的专属视觉 ----
  if(b.affixes.includes('armor')){ctx.strokeStyle='rgba(188,188,188,.55)';ctx.lineWidth=2;ctx.strokeRect(Math.round(b.x-92),Math.round(b.y-60),184,120)}
@@ -756,7 +770,7 @@ function drawBossFx(){
  if(b.affixes.includes('escort')&&(a.summonT||0)>10)afxIcons.push(['➹','#F87808']);
  if(b.affixes.includes('minions')&&(a.minionT||0)>12)afxIcons.push(['✈','#A4E4FC']);
  if(b.affixes.includes('enrage')&&a.enraged)afxIcons.push(['‼','#F83800']);
- afxIcons.forEach((ic,i)=>{let x=Math.round(b.x+(i-(afxIcons.length-1)/2)*16);ctx.fillStyle=ic[1];ctx.font='bold 12px "Courier New",monospace';ctx.textAlign='center';ctx.fillText(ic[0],x,Math.round(b.y-66))});
+ afxIcons.forEach((ic,i)=>{let x=Math.round(b.x+(i-(afxIcons.length-1)/2)*16);ctx.fillStyle=ic[1];ctx.font='bold 12px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.fillText(ic[0],x,Math.round(b.y-66))});
  if(b.affixes.includes('mark')&&player&&player.markUntil>elapsed){ctx.strokeStyle='#F83800';ctx.lineWidth=2;ctx.beginPath();ctx.arc(Math.round(player.x),Math.round(player.y),22,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(Math.round(player.x)-28,Math.round(player.y));ctx.lineTo(Math.round(player.x)-14,Math.round(player.y));ctx.moveTo(Math.round(player.x)+14,Math.round(player.y));ctx.lineTo(Math.round(player.x)+28,Math.round(player.y));ctx.moveTo(Math.round(player.x),Math.round(player.y)-28);ctx.lineTo(Math.round(player.x),Math.round(player.y)-14);ctx.moveTo(Math.round(player.x),Math.round(player.y)+14);ctx.lineTo(Math.round(player.x),Math.round(player.y)+28);ctx.stroke()}
 }
 function drawCoin(o){
@@ -784,7 +798,7 @@ function draw(){
  ctx.fillStyle='#000000';for(let x=0;x<W;x+=48)ctx.fillRect(x,92,1,10);
  // pixel pickups
  for(let o of orbs)drawCoin(o);
- for(let z of zones){let blink=Math.floor(elapsed*8)%2;ctx.fillStyle='rgba(255,80,60,.16)';ctx.beginPath();ctx.arc(Math.round(z.x),Math.round(z.y),z.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=blink?'#F83800':'#F87808';ctx.lineWidth=3;ctx.beginPath();ctx.arc(Math.round(z.x),Math.round(z.y),z.r,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#F85898';ctx.font='bold 13px "Courier New",monospace';ctx.textAlign='center';ctx.fillText('!',Math.round(z.x),Math.round(z.y+5))}
+ for(let z of zones){let blink=Math.floor(elapsed*8)%2;ctx.fillStyle='rgba(255,80,60,.16)';ctx.beginPath();ctx.arc(Math.round(z.x),Math.round(z.y),z.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=blink?'#F83800':'#F87808';ctx.lineWidth=3;ctx.beginPath();ctx.arc(Math.round(z.x),Math.round(z.y),z.r,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#F85898';ctx.font='bold 13px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.fillText('!',Math.round(z.x),Math.round(z.y+5))}
  // player shots: clean cyan cores with dark outlines
  if(player&&player.tempoStacks>0&&player.tempoUntil>elapsed){let pr=34+Math.sin(elapsed*10)*4;ctx.globalAlpha=.55;ctx.strokeStyle='#F8D800';ctx.lineWidth=2;ctx.beginPath();ctx.arc(Math.round(player.x),Math.round(player.y),Math.round(pr),0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}for(let b of bullets){const x=Math.round(b.x),y=Math.round(b.y),k=b.r/4;ctx.fillStyle='#000000';ctx.fillRect(Math.round(x-3*k),Math.round(y-9*k),Math.max(1,Math.round(7*k)),Math.max(1,Math.round(17*k)));ctx.fillStyle=b.form?'#F8D800':b.drone?'#B8B8F8':hasUltimate('oneshot')?'#F83800':hasUltimate('scattershot')?'#FCFCFC':'#3CBCFC';ctx.fillRect(Math.round(x-2*k),Math.round(y-8*k),Math.max(1,Math.round(5*k)),Math.max(1,Math.round(14*k)));ctx.fillStyle=hasUltimate('scattershot')&&!b.drone&&!b.form?'#A4E4FC':'#FCFCFC';ctx.fillRect(Math.round(x-1*k),Math.round(y-6*k),Math.max(1,Math.round(2*k)),Math.max(1,Math.round(8*k)))}
  // enemy rounds are deliberately red/magenta only: gold/yellow is reserved for pickups
@@ -797,13 +811,13 @@ function draw(){
  if(player){
   if(touchVisual&&pointerDown){ctx.fillStyle='#000000';ctx.fillRect(Math.round(touchVisual.x-17),Math.round(touchVisual.y-17),34,34);ctx.strokeStyle='#3CBCFC';ctx.lineWidth=2;ctx.strokeRect(Math.round(touchVisual.x-13),Math.round(touchVisual.y-13),26,26)}
   if(player.invuln<=0||Math.floor(elapsed*12)%2===0)drawShip(player.x,player.y,1,'#A4E4FC',false,'player');if(hasUltimate('oneshot')){ctx.strokeStyle='#F83800';ctx.lineWidth=2;ctx.beginPath();ctx.arc(Math.round(player.x),Math.round(player.y-46),10,0,Math.PI*2);ctx.stroke();ctx.fillRect(Math.round(player.x)-1,Math.round(player.y-60),2,28);ctx.fillRect(Math.round(player.x)-14,Math.round(player.y-47),28,2)}if(hasUltimate('dawnbreaker')){ctx.fillStyle='#000000';ctx.fillRect(Math.round(player.x-5),Math.round(player.y-44),10,20);ctx.fillStyle='#F8D800';ctx.fillRect(Math.round(player.x-3),Math.round(player.y-42),6,16)}if(hasUltimate('scattershot')){ctx.fillStyle='#000000';ctx.fillRect(Math.round(player.x-24),Math.round(player.y-8),6,6);ctx.fillRect(Math.round(player.x+18),Math.round(player.y-8),6,6);ctx.fillStyle='#3CBCFC';ctx.fillRect(Math.round(player.x-23),Math.round(player.y-7),4,4);ctx.fillRect(Math.round(player.x+19),Math.round(player.y-7),4,4)}
-  if(player.markUntil&&elapsed<player.markUntil){let pr=26+Math.sin(elapsed*10)*4;ctx.strokeStyle='#F83800';ctx.lineWidth=3;ctx.beginPath();ctx.arc(Math.round(player.x),Math.round(player.y),pr,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#F83800';ctx.font='bold 16px "Courier New",monospace';ctx.textAlign='center';ctx.fillText('✚',Math.round(player.x),Math.round(player.y-30))}
+  if(player.markUntil&&elapsed<player.markUntil){let pr=26+Math.sin(elapsed*10)*4;ctx.strokeStyle='#F83800';ctx.lineWidth=3;ctx.beginPath();ctx.arc(Math.round(player.x),Math.round(player.y),pr,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#F83800';ctx.font='bold 16px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.fillText('✚',Math.round(player.x),Math.round(player.y-30))}
   if(player.shield>0){if(hasUltimate('overload')&&player.shield<shieldCap())ctx.globalAlpha=.45;if(hasUltimate('prism')){ctx.lineWidth=3;ctx.strokeStyle='#D800CC';ctx.beginPath();ctx.moveTo(Math.round(player.x),Math.round(player.y-40));ctx.lineTo(Math.round(player.x+40),Math.round(player.y));ctx.lineTo(Math.round(player.x),Math.round(player.y+40));ctx.lineTo(Math.round(player.x-40),Math.round(player.y));ctx.closePath();ctx.stroke();ctx.strokeStyle='#3CBCFC';ctx.beginPath();ctx.moveTo(Math.round(player.x),Math.round(player.y-34));ctx.lineTo(Math.round(player.x+34),Math.round(player.y));ctx.lineTo(Math.round(player.x),Math.round(player.y+34));ctx.lineTo(Math.round(player.x-34),Math.round(player.y));ctx.closePath();ctx.stroke();let cols=['#F8D800','#3CBCFC','#D800CC','#58D854','#F87808','#F8C800'];for(let k=0;k<6;k++){let a=elapsed*.8+k*Math.PI/3;ctx.fillStyle=cols[k];ctx.fillRect(Math.round(player.x+Math.cos(a)*44)-2,Math.round(player.y+Math.sin(a)*44)-2,4,4)}}else{ctx.strokeStyle=player.shield>=shieldCap()?'#D800CC':player.shield>=3?'#3CBCFC':'#F8F8F8';ctx.lineWidth=3;ctx.strokeRect(Math.round(player.x-34),Math.round(player.y-34),68,68);ctx.fillStyle='#3CBCFC';ctx.fillRect(Math.round(player.x-38),Math.round(player.y-3),5,6);ctx.fillRect(Math.round(player.x+33),Math.round(player.y-3),5,6)}if(hasUltimate('overload')){ctx.globalAlpha=.3+.4*Math.abs(Math.sin(elapsed*6));ctx.strokeStyle='#F87808';ctx.lineWidth=3;ctx.beginPath();ctx.arc(Math.round(player.x),Math.round(player.y),44,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}ctx.globalAlpha=1}
-  for(let i=0;i<player.drone;i++){let isMoth=hasUltimate('mothership'),isSwarm=hasUltimate('swarm'),jammed=!!(boss&&boss.afx&&boss.afx.jamT>0),a=elapsed*1.65+i*Math.PI*2/player.drone,ox=isMoth?64:48,oy=isMoth?26:19,dx=Math.round(player.x+Math.cos(a)*ox),dy=Math.round(player.y+Math.sin(a)*oy),sz=isMoth?18:6;ctx.fillStyle='#000000';ctx.fillRect(dx-sz,dy-sz,sz*2,sz*2);ctx.fillStyle=isMoth?(jammed?'#7C7C7C':'#F8D800'):isSwarm?'#F87808':jammed?'#7C7C7C':'#B8B8F8';ctx.fillRect(dx-sz+2,dy-sz+2,sz*2-4,sz*2-4);ctx.fillStyle=isMoth?'#D800CC':'#F8D800';ctx.fillRect(dx-2,dy-2,4,4);if(isMoth){ctx.strokeStyle='#F8D800';ctx.lineWidth=2;ctx.beginPath();ctx.arc(dx,dy,24,elapsed*2,elapsed*2+Math.PI*2/3);ctx.stroke();if(jammed){ctx.fillStyle='#7C7C7C';ctx.font='bold 16px "Courier New",monospace';ctx.textAlign='center';ctx.fillText('✕',dx,dy-sz-6)}}}for(let b of bees){ctx.fillStyle='#000000';ctx.fillRect(Math.round(b.x)-4,Math.round(b.y)-4,8,8);ctx.fillStyle='#F8C800';ctx.fillRect(Math.round(b.x)-3,Math.round(b.y)-3,6,6);ctx.fillStyle='#000000';ctx.fillRect(Math.round(b.x)-3,Math.round(b.y)-1,6,2)}
+  for(let i=0;i<player.drone;i++){let isMoth=hasUltimate('mothership'),isSwarm=hasUltimate('swarm'),jammed=!!(boss&&boss.afx&&boss.afx.jamT>0),a=elapsed*1.65+i*Math.PI*2/player.drone,ox=isMoth?64:48,oy=isMoth?26:19,dx=Math.round(player.x+Math.cos(a)*ox),dy=Math.round(player.y+Math.sin(a)*oy),sz=isMoth?18:6;ctx.fillStyle='#000000';ctx.fillRect(dx-sz,dy-sz,sz*2,sz*2);ctx.fillStyle=isMoth?(jammed?'#7C7C7C':'#F8D800'):isSwarm?'#F87808':jammed?'#7C7C7C':'#B8B8F8';ctx.fillRect(dx-sz+2,dy-sz+2,sz*2-4,sz*2-4);ctx.fillStyle=isMoth?'#D800CC':'#F8D800';ctx.fillRect(dx-2,dy-2,4,4);if(isMoth){ctx.strokeStyle='#F8D800';ctx.lineWidth=2;ctx.beginPath();ctx.arc(dx,dy,24,elapsed*2,elapsed*2+Math.PI*2/3);ctx.stroke();if(jammed){ctx.fillStyle='#7C7C7C';ctx.font='bold 16px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.fillText('✕',dx,dy-sz-6)}}}for(let b of bees){ctx.fillStyle='#000000';ctx.fillRect(Math.round(b.x)-4,Math.round(b.y)-4,8,8);ctx.fillStyle='#F8C800';ctx.fillRect(Math.round(b.x)-3,Math.round(b.y)-3,6,6);ctx.fillStyle='#000000';ctx.fillRect(Math.round(b.x)-3,Math.round(b.y)-1,6,2)}
  }
  // square impact fragments; no bloom or soft glows
  for(let a of particles){ctx.globalAlpha=clamp(a.life/a.max,0,1);ctx.fillStyle=a.color;let z=Math.max(2,Math.round(a.r*1.5));ctx.fillRect(Math.round(a.x-z/2),Math.round(a.y-z/2),z,z)}ctx.globalAlpha=1;for(let a of rings){ctx.globalAlpha=clamp(a.life/a.max,0,1);ctx.strokeStyle=a.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(Math.round(a.x),Math.round(a.y),Math.round(a.r),0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1;for(let a of chainFx){ctx.globalAlpha=clamp(a.life/.15,0,1);ctx.strokeStyle='#F8D800';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Math.round(a.x1),Math.round(a.y1));ctx.lineTo(Math.round(a.mx1),Math.round(a.my1));ctx.lineTo(Math.round(a.mx2),Math.round(a.my2));ctx.lineTo(Math.round(a.x2),Math.round(a.y2));ctx.stroke()}ctx.globalAlpha=1;for(let a of beams){ctx.globalAlpha=clamp(a.life/.1,0,1);ctx.strokeStyle=a.color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(Math.round(a.x1),Math.round(a.y1));ctx.lineTo(Math.round(a.x2),Math.round(a.y2));ctx.stroke()}ctx.globalAlpha=1;
- for(let a of floating){ctx.globalAlpha=clamp(a.life/.8,0,1);ctx.fillStyle=a.color;ctx.font='bold '+(a.size||14)+'px "Courier New",monospace';ctx.textAlign='center';ctx.fillText(a.text,Math.round(a.x),Math.round(a.y))}ctx.globalAlpha=1;
+ for(let a of floating){ctx.globalAlpha=clamp(a.life/.8,0,1);ctx.fillStyle=a.color;ctx.font='bold '+(a.size||14)+'px ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';ctx.textAlign='center';ctx.fillText(a.text,Math.round(a.x),Math.round(a.y))}ctx.globalAlpha=1;
  if(flash>0){ctx.fillStyle=`rgba(255,75,85,${flash*.32})`;ctx.fillRect(0,0,W,H)}
  ctx.restore();
 }
@@ -1133,6 +1147,11 @@ for(let i=0;i<110;i++)stars.push({x:rand(0,W),y:rand(0,H),z:rand(.35,1.8),s:rand
 if(AUTOTEST)autotestBoot();else menu();requestAnimationFrame(function frame(t){if(AUTOTEST){last=t;requestAnimationFrame(frame);return;}if(!last)last=t;let d=(t-last)/1000;last=t;if(state==='playing')update(d);else idleBackdrop();draw();requestAnimationFrame(frame)});
 
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
 </script>
 </body>
 </html>

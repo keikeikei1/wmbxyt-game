@@ -3,7 +3,7 @@
 //       3. 四张核心卡效果函数存在且数值来自 CONFIG  4. 旧存档读入不报错
 const fs = require('fs'), vm = require('vm');
 const html = fs.readFileSync('index.html', 'utf8');
-let js = html.match(/<script>([\s\S]*)<\/script>/)[1];
+let js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 // 把内部函数/状态暴露出来
 const inject = ';globalThis.__T={menu,login,leaderboard,toggleLang,toggleSound,t,Cloud,get lang(){return lang},levelUp,chooseUpgrade,startRun,endRun,buildRunResult,get upgradeChoices(){return upgradeChoices},get eggState(){return eggState},get player(){return player},get state(){return state},CONFIG,corePool,SCHOOLS,CORE_BY_SCHOOL,upgradePool,cardName,cardDesc,fissionBlast,pulseBlast,gainTempo,get enemies(){return enemies},get bullets(){return bullets},get enemyBullets(){return enemyBullets},damagePlayer,fire};\n})();';
 js = js.replace(/\}\)\(\);\s*$/, inject);
