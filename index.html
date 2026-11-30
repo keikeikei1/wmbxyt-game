@@ -216,6 +216,8 @@ const CONFIG={
   formation:{dmgBonus:.3,dmgPerDrone:.1},
   tempo:{ratePerStack:.4,maxStacks:3,windowSec:2},
   pulse:{cooldown:15,radius:200,knockback:130}},
+ // 暴击流补卡数值（玩家词条 P0）
+ CRITNEW:{critDmgMult:.3,lockOnCrit:.1},
 };
 function phaseIndex(){for(let i=0;i<CONFIG.PHASES.length;i++)if(elapsed<CONFIG.PHASES[i].until)return i;return CONFIG.PHASES.length-1}
 function effectiveSpawnWeights(){let pi=phaseIndex(),m=CONFIG.DIFFICULTY.mixMult,out={},sum=0;for(let k of['scout','weaver','brute','sniper','bomber','repair']){out[k]=CONFIG.SPAWN[k]*m[k][pi];sum+=out[k]}for(let k of Object.keys(out))out[k]/=sum;return out}
@@ -229,7 +231,7 @@ const AFFIXES={
  armor:{name:'装甲强化',icon:'▣',color:'#9db4d0',cost:1,cat:'防御',tags:['sustain'],desc:'最大生命 +25%'},
  regen:{name:'能量恢复',icon:'✚',color:'#7dffa8',cost:1,cat:'防御',tags:['sustain'],desc:'每 8 秒恢复 2% 生命'},
  bombard:{name:'区域轰炸',icon:'▨',color:'#ff6b4a',cost:2,cat:'控制',tags:['zone'],desc:'提前标出危险区，再轰炸'},
- emp:{name:'电磁干扰',icon:'〰',color:'#c9a7ff',cost:1,cat:'控制',tags:['jam'],desc:'短暂干扰无人机，主炮不受影响'},
+ emp:{name:'电磁干扰',icon:'〰',color:'#c9a7ff',cost:1,cat:'控制',tags:['jam'],desc:'无人机离线 2.5 秒，主炮不受影响'},
  mine:{name:'能量地雷',icon:'✹',color:'#ffb04b',cost:1,cat:'控制',tags:['zone'],desc:'投放延时地雷，位置清晰可见'},
  escort:{name:'召唤护卫',icon:'➹',color:'#ffb86d',cost:1,cat:'召唤',tags:['summon'],desc:'召唤少量普通敌机'},
  minions:{name:'无人机编队',icon:'✈',color:'#85eaff',cost:2,cat:'召唤',tags:['summon'],desc:'召唤小型攻击单位'},
@@ -279,6 +281,8 @@ const upgradePool=[
  {id:'magnet',name:'能量吸附',icon:'🧲',rarity:'特殊',desc:'吸能量球的范围变大 55%。',apply:p=>p.magnet+=75},
  {id:'drone',name:'蜂群无人机',icon:'🛰️',rarity:'无人机',desc:'多一架无人机，自动打敌人。',apply:p=>p.drone=Math.min(4,p.drone+1)},
  {id:'crit',name:'暴击提升',icon:'🎯',rarity:'特殊',desc:'暴击率 +8%，暴击伤害 +15%。',apply:p=>{p.crit=Math.min(.55,p.crit+.08);p.critMult+=.15}},
+ {id:'critDmg',name:'暴击伤害提升',nameKey:'critDmgName',icon:'💥',rarity:'暴击',desc:'暴击伤害 +30%。',descKey:'critDmgDesc',apply:p=>p.critMult+=CONFIG.CRITNEW.critDmgMult},
+ {id:'lockOn',name:'锁定瞄准',nameKey:'lockOnName',icon:'🎯',rarity:'暴击',desc:'暴击率 +10%。',descKey:'lockOnDesc',apply:p=>p.crit=Math.min(.55,p.crit+CONFIG.CRITNEW.lockOnCrit)},
  {id:'speed',name:'移动加速',icon:'🚀',rarity:'特殊',desc:'跑得更快（+12%），捡东西的范围也变大一点。',apply:p=>{p.speed*=1.12;p.magnet+=18}},
  {id:'overdrive',name:'全面强化',icon:'🔋',rarity:'特殊',desc:'伤害 +10%，射速 +8%。',apply:p=>{p.damage*=1.1;p.fireRate=Math.max(.075,p.fireRate*.92)}},
  {id:'droneDmg',name:'无人机伤害提升',nameKey:'droneDmgName',icon:'⚙️',rarity:'无人机',desc:'无人机打出的子弹伤害提高 25%。',descKey:'droneDmgDesc',apply:p=>p.droneDmgMult=Math.min(2,(p.droneDmgMult||1)*1.25)},
@@ -290,7 +294,7 @@ const upgradePool=[
 const SCHOOLS={
  pierce:['damage','pierce','spread'],
  drone:['drone','droneDmg','droneRate'],
- crit:['crit','damage','overdrive'],
+ crit:['crit','critDmg','lockOn','damage','overdrive'],
  shield:['shield','repair','shieldRegen','maxHp'],
 };
 const CORE_BY_SCHOOL={pierce:'fission',drone:'formation',crit:'tempo',shield:'pulse'};
@@ -385,7 +389,7 @@ Cloud.loadLocal();
 // §6  语言 i18n
 // ============================================================
 let lang='zh';try{lang=localStorage.getItem('skybreak_lang')||'zh'}catch(e){}
-const STR={zh:{tagline:'深空航道已失守。驾驶最后一架截击机，<br>突破敌方舰队封锁。活下来，越久越好。',guest:'👤　游客模式',guestSub:'直接开始，进度保存在本设备',user:'✉️　用户模式',userSub:'登录后云端同步，换设备继续玩',start:'▶　开始突围',board:'🏆　排行榜',sound:'声音',on:'开启',off:'关闭',bestScore:'最高积分',bestSurvival:'最长生存',runs:'出击次数',eggs:'已发现',tip1:'✦ 操作：手指在屏幕上拖动战机，主炮自动射击。',tip2:'✦ 击败敌机收集能量，升级时从 3 项强化中选择。',tip3:'✦ 击败 Boss 获得大量积分。局内升级只在当次出击有效。',loggedIn:'已登录',logout:'退出',loginTitle:'用户登录',loginSub:'输入邮箱，收到验证码后登录。换设备也能继续玩。',emailPh:'输入邮箱',sendCode:'发送验证码',codePh:'输入 6 位验证码',verify:'验证',sending:'发送中…',verifying:'验证中…',back:'← 返回主界面',codeSent:'验证码已发送，10 分钟内有效（注意查垃圾箱）',needEmail:'先填一个正确的邮箱',needCode:'验证码是 6 位数字',wrongCode:'验证码不对',codeExpired:'验证码过期了，重新发一个',tooMany:'错太多次了，重新发一个',emailTaken:'这个邮箱已经绑了别的号',tooFast:'试得太快了，稍后再试',dailyLimit:'今天发码次数用完了，明天再试',notConfigured:'邮箱登录还没接好（发信服务未配置）',sendFailed:'邮件没发出去，稍后再试',badEmail:'邮箱格式不对',offline:'没网，检查网络后重试',triesLeft:'，还能试 ',times:' 次',boardTotal:'总榜',boardSurvival:'生存时间',boardScore:'最高积分',boardLoading:'加载中…',boardOffline:'无法连接排行榜（离线也能玩）。',boardEmpty:'暂无上榜记录——打一局再来。',boardPoints:' 分',boardWave:' 波',boardKills:' 击破',droneDmgName:'无人机伤害提升',droneDmgDesc:'无人机打出的子弹伤害提高 25%。',droneRateName:'无人机射速提升',droneRateDesc:'无人机开火更快，两次射击间隔缩短 15%。',shieldRegenName:'护盾回复',shieldRegenDesc:'每 8 秒恢复 1 层护盾。',maxHpName:'生命上限',maxHpDesc:'血量上限 +20%，同时回满增加的血。',fissionName:'爆裂弹',fissionDesc:'需要：穿透流 3 级。穿透弹击杀敌机时爆炸，对周围敌人造成 50% 伤害。',formationName:'无人机齐射',formationDesc:'需要：无人机流 3 级。主炮开火时无人机同步齐射，伤害 +30%，每多一架无人机再 +10%。',tempoName:'暴击加速',tempoDesc:'需要：暴击流 3 级。暴击后 2 秒内射速 +40%，最多叠 3 层，不暴击时会一层层消失。',pulseName:'护盾冲击',pulseDesc:'需要：护盾流 3 级。护盾被击破时释放冲击波，清除附近子弹并击退敌机，冷却 15 秒。',coreTag:'★ 核心',coreGot:'核心卡已激活',privacyLine:'仅用邮箱登录与存档，不用于其他用途。',privacyLink:'隐私说明',privacyTitle:'隐私说明',privacy1:'邮箱只用来登录和恢复进度，不发广告，不分享给任何人。',privacy2:'游戏进度（最高分、存活时间、彩蛋）保存在云端，只为你一个人服务。',privacy3:'排行榜只显示你的代号，不显示完整邮箱。游客模式不用邮箱，进度只在本设备。',privacy4:'随时可以退出登录。'},en:{tagline:'The deep-space lane has fallen. Pilot the last interceptor<br>through the enemy blockade. Survive as long as you can.',guest:'👤　Guest Mode',guestSub:'Play now, progress saved on this device',user:'✉️　User Mode',userSub:'Log in to sync to the cloud and continue on any device',start:'▶　Start Mission',board:'🏆　Board',sound:'Sound',on:'On',off:'Off',bestScore:'Best Score',bestSurvival:'Longest Run',runs:'Missions',eggs:'Eggs found',tip1:'✦ Controls: drag to move your ship, main cannon fires automatically.',tip2:'✦ Defeat enemies to collect energy, choose 1 of 3 upgrades when you level up.',tip3:'✦ Defeat Bosses for big points. In-mission upgrades last only for that run.',loggedIn:'Logged in as',logout:'Log out',loginTitle:'User Login',loginSub:'Enter your email to receive a login code. Continue on any device.',emailPh:'Enter email',sendCode:'Send Code',codePh:'Enter 6-digit code',verify:'Verify',sending:'Sending…',verifying:'Verifying…',back:'← Back to Menu',codeSent:'Code sent, valid for 10 minutes (check spam).',needEmail:'Enter a valid email first',needCode:'The code is 6 digits',wrongCode:'Wrong code',codeExpired:'Code expired, request a new one',tooMany:'Too many attempts, request a new one',emailTaken:'This email is already bound to another account',tooFast:'Too fast, try again later',dailyLimit:'Daily code limit reached, try tomorrow',notConfigured:'Email login is not set up yet',sendFailed:'Email failed to send, try again',badEmail:'Invalid email format',offline:'No connection, check your network and retry',triesLeft:', ',times:' tries left',boardTotal:'All Time',boardSurvival:'Survival',boardScore:'Best Score',boardLoading:'Loading…',boardOffline:'Leaderboard unavailable (you can still play offline).',boardEmpty:'No records yet — play a mission first.',boardPoints:' pts',boardWave:' wave',boardKills:' kills',droneDmgName:'Drone Damage Up',droneDmgDesc:'Drones deal 25% more damage.',droneRateName:'Drone Fire Rate Up',droneRateDesc:'Drones fire faster, interval -15%.',shieldRegenName:'Shield Regen',shieldRegenDesc:'Regain 1 shield every 8s.',maxHpName:'Max HP',maxHpDesc:'Max HP +20%, and restore that much HP.',fissionName:'Burst Rounds',fissionDesc:'Requires: Pierce 3. Piercing kills explode, dealing 50% damage to nearby enemies.',formationName:'Drone Volley',formationDesc:'Requires: Drone 3. Drones volley with the main gun, damage +30%, +10% per extra drone.',tempoName:'Crit Rush',tempoDesc:'Requires: Crit 3. After a crit, fire rate +40% for 2s, up to 3 stacks, fading one by one.',pulseName:'Shield Blast',pulseDesc:'Requires: Shield 3. When a shield breaks, release a shockwave that clears nearby bullets and knocks enemies back. 15s cooldown.',coreTag:'★ CORE',coreGot:'Core card activated',privacyLine:'Your email is only used for login and saves. Nothing else.',privacyLink:'Privacy',privacyTitle:'Privacy',privacy1:'Your email is only used to log in and restore your progress. No ads, no sharing with anyone.',privacy2:'Your progress (best score, survival time, eggs) is saved in the cloud, only for you.',privacy3:'The leaderboard shows only your codename, never your full email. Guest mode needs no email and keeps progress on your device.',privacy4:'You can log out anytime.'}};
+const STR={zh:{tagline:'深空航道已失守。驾驶最后一架截击机，<br>突破敌方舰队封锁。活下来，越久越好。',guest:'👤　游客模式',guestSub:'直接开始，进度保存在本设备',user:'✉️　用户模式',userSub:'登录后云端同步，换设备继续玩',start:'▶　开始突围',board:'🏆　排行榜',sound:'声音',on:'开启',off:'关闭',bestScore:'最高积分',bestSurvival:'最长生存',runs:'出击次数',eggs:'已发现',tip1:'✦ 操作：手指在屏幕上拖动战机，主炮自动射击。',tip2:'✦ 击败敌机收集能量，升级时从 3 项强化中选择。',tip3:'✦ 击败 Boss 获得大量积分。局内升级只在当次出击有效。',loggedIn:'已登录',logout:'退出',loginTitle:'用户登录',loginSub:'输入邮箱，收到验证码后登录。换设备也能继续玩。',emailPh:'输入邮箱',sendCode:'发送验证码',codePh:'输入 6 位验证码',verify:'验证',sending:'发送中…',verifying:'验证中…',back:'← 返回主界面',codeSent:'验证码已发送，10 分钟内有效（注意查垃圾箱）',needEmail:'先填一个正确的邮箱',needCode:'验证码是 6 位数字',wrongCode:'验证码不对',codeExpired:'验证码过期了，重新发一个',tooMany:'错太多次了，重新发一个',emailTaken:'这个邮箱已经绑了别的号',tooFast:'试得太快了，稍后再试',dailyLimit:'今天发码次数用完了，明天再试',notConfigured:'邮箱登录还没接好（发信服务未配置）',sendFailed:'邮件没发出去，稍后再试',badEmail:'邮箱格式不对',offline:'没网，检查网络后重试',triesLeft:'，还能试 ',times:' 次',boardTotal:'总榜',boardSurvival:'生存时间',boardScore:'最高积分',boardLoading:'加载中…',boardOffline:'无法连接排行榜（离线也能玩）。',boardEmpty:'暂无上榜记录——打一局再来。',boardPoints:' 分',boardWave:' 波',boardKills:' 击破',droneDmgName:'无人机伤害提升',droneDmgDesc:'无人机打出的子弹伤害提高 25%。',critDmgName:'暴击伤害提升',critDmgDesc:'暴击伤害 +30%。',lockOnName:'锁定瞄准',lockOnDesc:'暴击率 +10%。',droneRateName:'无人机射速提升',droneRateDesc:'无人机开火更快，两次射击间隔缩短 15%。',shieldRegenName:'护盾回复',shieldRegenDesc:'每 8 秒恢复 1 层护盾。',maxHpName:'生命上限',maxHpDesc:'血量上限 +20%，同时回满增加的血。',fissionName:'爆裂弹',fissionDesc:'需要：穿透流 3 级。穿透弹击杀敌机时爆炸，对周围敌人造成 50% 伤害。',formationName:'无人机齐射',formationDesc:'需要：无人机流 3 级。主炮开火时无人机同步齐射，伤害 +30%，每多一架无人机再 +10%。',tempoName:'暴击加速',tempoDesc:'需要：暴击流 3 级。暴击后 2 秒内射速 +40%，最多叠 3 层，不暴击时会一层层消失。',pulseName:'护盾冲击',pulseDesc:'需要：护盾流 3 级。护盾被击破时释放冲击波，清除附近子弹并击退敌机，冷却 15 秒。',coreTag:'★ 核心',coreGot:'核心卡已激活',privacyLine:'仅用邮箱登录与存档，不用于其他用途。',privacyLink:'隐私说明',privacyTitle:'隐私说明',privacy1:'邮箱只用来登录和恢复进度，不发广告，不分享给任何人。',privacy2:'游戏进度（最高分、存活时间、彩蛋）保存在云端，只为你一个人服务。',privacy3:'排行榜只显示你的代号，不显示完整邮箱。游客模式不用邮箱，进度只在本设备。',privacy4:'随时可以退出登录。'},en:{tagline:'The deep-space lane has fallen. Pilot the last interceptor<br>through the enemy blockade. Survive as long as you can.',guest:'👤　Guest Mode',guestSub:'Play now, progress saved on this device',user:'✉️　User Mode',userSub:'Log in to sync to the cloud and continue on any device',start:'▶　Start Mission',board:'🏆　Board',sound:'Sound',on:'On',off:'Off',bestScore:'Best Score',bestSurvival:'Longest Run',runs:'Missions',eggs:'Eggs found',tip1:'✦ Controls: drag to move your ship, main cannon fires automatically.',tip2:'✦ Defeat enemies to collect energy, choose 1 of 3 upgrades when you level up.',tip3:'✦ Defeat Bosses for big points. In-mission upgrades last only for that run.',loggedIn:'Logged in as',logout:'Log out',loginTitle:'User Login',loginSub:'Enter your email to receive a login code. Continue on any device.',emailPh:'Enter email',sendCode:'Send Code',codePh:'Enter 6-digit code',verify:'Verify',sending:'Sending…',verifying:'Verifying…',back:'← Back to Menu',codeSent:'Code sent, valid for 10 minutes (check spam).',needEmail:'Enter a valid email first',needCode:'The code is 6 digits',wrongCode:'Wrong code',codeExpired:'Code expired, request a new one',tooMany:'Too many attempts, request a new one',emailTaken:'This email is already bound to another account',tooFast:'Too fast, try again later',dailyLimit:'Daily code limit reached, try tomorrow',notConfigured:'Email login is not set up yet',sendFailed:'Email failed to send, try again',badEmail:'Invalid email format',offline:'No connection, check your network and retry',triesLeft:', ',times:' tries left',boardTotal:'All Time',boardSurvival:'Survival',boardScore:'Best Score',boardLoading:'Loading…',boardOffline:'Leaderboard unavailable (you can still play offline).',boardEmpty:'No records yet — play a mission first.',boardPoints:' pts',boardWave:' wave',boardKills:' kills',droneDmgName:'Drone Damage Up',droneDmgDesc:'Drones deal 25% more damage.',critDmgName:'Crit Damage Up',critDmgDesc:'Crit damage +30%.',lockOnName:'Lock-On Aim',lockOnDesc:'Crit rate +10%.',droneRateName:'Drone Fire Rate Up',droneRateDesc:'Drones fire faster, interval -15%.',shieldRegenName:'Shield Regen',shieldRegenDesc:'Regain 1 shield every 8s.',maxHpName:'Max HP',maxHpDesc:'Max HP +20%, and restore that much HP.',fissionName:'Burst Rounds',fissionDesc:'Requires: Pierce 3. Piercing kills explode, dealing 50% damage to nearby enemies.',formationName:'Drone Volley',formationDesc:'Requires: Drone 3. Drones volley with the main gun, damage +30%, +10% per extra drone.',tempoName:'Crit Rush',tempoDesc:'Requires: Crit 3. After a crit, fire rate +40% for 2s, up to 3 stacks, fading one by one.',pulseName:'Shield Blast',pulseDesc:'Requires: Shield 3. When a shield breaks, release a shockwave that clears nearby bullets and knocks enemies back. 15s cooldown.',coreTag:'★ CORE',coreGot:'Core card activated',privacyLine:'Your email is only used for login and saves. Nothing else.',privacyLink:'Privacy',privacyTitle:'Privacy',privacy1:'Your email is only used to log in and restore your progress. No ads, no sharing with anyone.',privacy2:'Your progress (best score, survival time, eggs) is saved in the cloud, only for you.',privacy3:'The leaderboard shows only your codename, never your full email. Guest mode needs no email and keeps progress on your device.',privacy4:'You can log out anytime.'}};
 function t(k){return(STR[lang]&&STR[lang][k])||STR.zh[k]||k}
 function toggleLang(){lang=lang==='zh'?'en':'zh';try{localStorage.setItem('skybreak_lang',lang)}catch(e){}menu()}
 function toggleSound(){soundOn=!soundOn;musicOn=soundOn;if(!soundOn)stopMusic();menu()}
@@ -530,7 +534,7 @@ function updateSpecials(dt){
  eggState.specials=eggState.specials.filter(s=>!s.dead);
 }
 function eggKillSpecial(s){runScore+=s.score;addParticle(s.x,s.y,'#e9d5ff',50,300);shake=14;let id={'anomaly-lone':'lone','remnant':'signal','anomaly-bullet':'lastbullet','unknown':'unknown','ghost':'ghost'}[s.kind];eggState.killed.add(id);if(s.kind==='unknown'){flash=.5;toast('UNKNOWN 已沉默')}else if(s.kind==='ghost'){flash=.5;toast('NULL 已注销')}else toast('✦ '+EGG_DEFS[id].name+' · 已记录');beep(880,.3,'triangle');updateHud()}
-function levelUp(){if(state!=='playing'&&state!=='levelup')return;state='levelup';let pool=[...upgradePool];if(player.spread>=5)pool=pool.filter(x=>x.id!=='spread');if(player.pierce>=4)pool=pool.filter(x=>x.id!=='pierce');if(player.drone>=4)pool=pool.filter(x=>x.id!=='drone');if(player.shield>=5)pool=pool.filter(x=>x.id!=='shield');if((player.droneDmgMult||1)>=2)pool=pool.filter(x=>x.id!=='droneDmg');if((player.droneRate||.16)<=.075)pool=pool.filter(x=>x.id!=='droneRate');if(player.shieldRegen>0&&player.shieldRegen<=3)pool=pool.filter(x=>x.id!=='shieldRegen');let corePick=null,ready=[];for(let sc of Object.keys(SCHOOLS)){let lv=SCHOOLS[sc].reduce((a,id)=>a+(eggState.upgradeCounts[id]||0),0);let cid=CORE_BY_SCHOOL[sc];if(lv>=CONFIG.CORE.threshold&&!eggState.coreCards.has(cid))ready.push(cid)}if(ready.length)corePick=ready[Math.floor(Math.random()*ready.length)];let selected=[];if(corePick){let c=corePool.find(x=>x.id===corePick);if(c)selected.push(c)}while(selected.length<3&&pool.length){let i=Math.floor(Math.random()*pool.length);selected.push(pool.splice(i,1)[0])}upgradeChoices=selected;if(corePick){beep(880,.14,'triangle',.05);setTimeout(()=>beep(1320,.2,'triangle',.05),90)}showOverlay(`<div class="panel"><div class="eyebrow" style="text-align:center">SYSTEM EVOLUTION</div><h2 style="text-align:center;font-size:25px;margin:5px 0">等级提升！</h2><p style="text-align:center;font-size:11px;color:#93adca;margin:0">LV.${player.level} · 选择一项战术强化${pendingLevels>1?`（还剩 ${pendingLevels} 次）`:''}</p><div class="choiceGrid">${selected.map((u,i)=>`<button class="choiceCard${u.isCore?' coreCard':''}" data-choice="${i}"><span class="rarity">${u.isCore?t('coreTag'):u.rarity.toUpperCase()}</span><span class="bigIcon">${u.icon}</span><h3>${cardName(u)}</h3><p>${cardDesc(u)}</p></button>`).join('')}</div><div class="tip" style="text-align:center">选择后立即生效。不同模块可以叠加，打造你的专属战机。</div></div>`);document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>chooseUpgrade(+b.dataset.choice));beep(880,.18,'sine')}
+function levelUp(){if(state!=='playing'&&state!=='levelup')return;state='levelup';let pool=[...upgradePool];if(player.spread>=5)pool=pool.filter(x=>x.id!=='spread');if(player.pierce>=4)pool=pool.filter(x=>x.id!=='pierce');if(player.drone>=4)pool=pool.filter(x=>x.id!=='drone');if(player.shield>=5)pool=pool.filter(x=>x.id!=='shield');if((player.droneDmgMult||1)>=2)pool=pool.filter(x=>x.id!=='droneDmg');if((player.droneRate||.16)<=.075)pool=pool.filter(x=>x.id!=='droneRate');if(player.shieldRegen>0&&player.shieldRegen<=3)pool=pool.filter(x=>x.id!=='shieldRegen');if(player.drone<1)pool=pool.filter(x=>x.id!=='droneDmg'&&x.id!=='droneRate');if((eggState.upgradeCounts['shield']||0)<1&&(eggState.upgradeCounts['shieldRegen']||0)<1)pool=pool.filter(x=>x.id!=='shieldRegen');let corePick=null,ready=[],topSchool=null,topLv=0;for(let sc of Object.keys(SCHOOLS)){let lv=SCHOOLS[sc].reduce((a,id)=>a+(eggState.upgradeCounts[id]||0),0);if(lv>topLv){topLv=lv;topSchool=sc}let cid=CORE_BY_SCHOOL[sc];if(lv>=CONFIG.CORE.threshold&&!eggState.coreCards.has(cid))ready.push(cid)}if(ready.length)corePick=ready[Math.floor(Math.random()*ready.length)];let selected=[];if(corePick){let c=corePool.find(x=>x.id===corePick);if(c)selected.push(c)}if(topSchool&&topLv>0&&!corePick){let fi=pool.findIndex(x=>SCHOOLS[topSchool].includes(x.id));if(fi>=0)selected.push(pool.splice(fi,1)[0])}while(selected.length<3&&pool.length){let i=Math.floor(Math.random()*pool.length);selected.push(pool.splice(i,1)[0])}upgradeChoices=selected;if(corePick){beep(880,.14,'triangle',.05);setTimeout(()=>beep(1320,.2,'triangle',.05),90)}showOverlay(`<div class="panel"><div class="eyebrow" style="text-align:center">SYSTEM EVOLUTION</div><h2 style="text-align:center;font-size:25px;margin:5px 0">等级提升！</h2><p style="text-align:center;font-size:11px;color:#93adca;margin:0">LV.${player.level} · 选择一项战术强化${pendingLevels>1?`（还剩 ${pendingLevels} 次）`:''}</p><div class="choiceGrid">${selected.map((u,i)=>`<button class="choiceCard${u.isCore?' coreCard':''}" data-choice="${i}"><span class="rarity">${u.isCore?t('coreTag'):u.rarity.toUpperCase()}</span><span class="bigIcon">${u.icon}</span><h3>${cardName(u)}</h3><p>${cardDesc(u)}</p></button>`).join('')}</div><div class="tip" style="text-align:center">选择后立即生效。不同模块可以叠加，打造你的专属战机。</div></div>`);document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>chooseUpgrade(+b.dataset.choice));beep(880,.18,'sine')}
 function chooseUpgrade(i){let u=upgradeChoices[i];if(!u)return;u.apply(player);eggState.upgrades.add(u.id);eggState.upgradeCounts[u.id]=(eggState.upgradeCounts[u.id]||0)+1;if(u.isCore){eggState.coreCards.add(u.id);toast(t('coreGot')+'：'+cardName(u));beep(880,.16,'triangle',.06);setTimeout(()=>beep(1174,.22,'triangle',.06),110);setTimeout(()=>beep(1568,.3,'triangle',.05),220)}player.hp=Math.min(player.hp,player.maxHp);floatText(player.x,player.y-35,cardName(u),u.isCore?'#ffd982':'#8eeaff');pendingLevels=Math.max(0,pendingLevels-1);if(pendingLevels>0){levelUp()}else{state='playing';hideOverlay();last=performance.now()}if(!u.isCore){toast('已装备：'+cardName(u));beep(740,.12,'triangle')}}
 // 云端接口预留：阶段 6 由 Cloud.submitRun(result) 提交本局成绩；离线时游戏本地继续正常运行
 function buildRunResult(){return{runId:'run_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),score:runScore,survivedSec:Math.floor(elapsed),kills,bossKills,wave,deathWave:wave,upgrades:[...eggState.upgrades],revived:(player&&player.reviveUsed)?1:0,coreCards:[...eggState.coreCards]}}
@@ -686,6 +690,8 @@ let atOfferedCounts={},atFirstLevelAt=null; // v2：每张卡出现次数（累�
 let atRunWaves={},atLevelTimes={},atMaxLevelRec=1,atCurWave=1,atWaveStartAt=0,atWaveBulletSnap=0;
 let atOrbsDropped=0,atOrbsDroppedVal=0,atOrbsPicked=0,atXpFromOrbs=0;
 let atOrigSpawn=null,atOrigDropOrb=null,atOrigGainXp=null;
+let atBossStats={},atOrigSpawnBoss=null;
+let atDeadCards=0;
 function atWaveRec(w){if(!atRunWaves[w])atRunWaves[w]={duration:0,spawned:{},orbs:0,picked:0,bullets:0};return atRunWaves[w]}
 const AT_UPGRADE_PRIORITY=['shield','repair','maxHp','shieldRegen','damage','rate','pierce','spread','crit','overdrive','drone','droneDmg','droneRate','magnet','speed']; // v2：升级优先生命/护盾/伤害
 // 自动测试 v2 AI：预测子弹轨迹（往前推 0.5 秒）、下半屏活动、优先躲自爆与狙击弹
@@ -755,6 +761,7 @@ function autotestBoot(){
   if(!atOrigSpawn){
     atOrigSpawn=spawnEnemy;atOrigDropOrb=dropOrb;atOrigGainXp=gainXp;
     spawnEnemy=function(ov){let r=atOrigSpawn(ov);let e=enemies[enemies.length-1];if(e){let rec=atWaveRec(wave);rec.spawned[e.type]=(rec.spawned[e.type]||0)+1}return r};
+    atOrigSpawnBoss=spawnBoss;spawnBoss=function(){let r=atOrigSpawnBoss();if(boss&&boss.affixes){for(let id of boss.affixes){let st=atBossStats[id]=atBossStats[id]||{appear:0,kill:0,killTime:0,death:0};st.appear++}}return r};
     dropOrb=function(x,y,value){atOrbsDropped++;atOrbsDroppedVal+=(value===undefined?1:value);atWaveRec(wave).orbs++;return atOrigDropOrb(x,y,value)};
     gainXp=function(value){atOrbsPicked++;atXpFromOrbs+=value;atWaveRec(wave).picked++;return atOrigGainXp(value)};
   }
@@ -766,7 +773,7 @@ function autotestBoot(){
   atProgressEl.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;background:#0b1a30;color:#bfe6ff;font:12px/1.6 monospace;padding:8px 14px;border:1px solid #2a4a6b;border-radius:8px;white-space:pre;text-align:center';
   atProgressEl.textContent='自动测试准备中…';
   document.body.appendChild(atProgressEl);
-  atRuns=[];atIndex=0;atCapped=false;
+  atRuns=[];atIndex=0;atCapped=false;atBossStats={};atDeadCards=0;
   autotestResetV3();
   startRun();
   setTimeout(autotestChunk,0);
@@ -809,6 +816,7 @@ function autotestChunk(){
     if(state==='levelup'){
       if(upgradeChoices.length){
         for(let u of upgradeChoices)atOfferedCounts[u.id]=(atOfferedCounts[u.id]||0)+1;
+        for(let u of upgradeChoices){if((u.id==='droneDmg'||u.id==='droneRate')&&player.drone<1)atDeadCards++;if(u.id==='shieldRegen'&&(eggState.upgradeCounts['shield']||0)<1&&(eggState.upgradeCounts['shieldRegen']||0)<1)atDeadCards++}
         chooseUpgrade(autotestPick());
       }else{pendingLevels=0;state='playing';hideOverlay();}
       continue;
@@ -817,7 +825,10 @@ function autotestChunk(){
     if(AT_GOD&&elapsed>=AT_GOD_SEC){atCapped=true;atGodDone=true;endRun(true);continue;}
     if(elapsed>=AT_MAX_SEC){atCapped=true;endRun(true);continue;}
     if(AT_GOD)autotestGodAI();else autotestAI();
+    let _bAff=boss?[...boss.affixes]:null,_bKills=bossKills,_bSpawnAt=eggState.bossSpawnAt;
     update(AT_STEP);
+    if(bossKills>_bKills&&_bAff){for(let id of _bAff){let st=atBossStats[id]=atBossStats[id]||{appear:0,kill:0,killTime:0,death:0};st.kill++;st.killTime+=elapsed-_bSpawnAt}}
+    if(state==='gameover'&&_bAff){for(let id of _bAff){let st=atBossStats[id]=atBossStats[id]||{appear:0,kill:0,killTime:0,death:0};st.death++}}
     if(atFirstLevelAt===null&&player.level>1)atFirstLevelAt=elapsed;
     // v3：记录等级时间线（1 级=0 秒起）
     if(player.level>atMaxLevelRec){for(let lv=atMaxLevelRec+1;lv<=player.level;lv++)atLevelTimes[lv]=elapsed;atMaxLevelRec=player.level}
@@ -830,6 +841,7 @@ function autotestChunk(){
 }
 function autotestReport(){
   let n=atRuns.length;
+  let bossStatLines=function(){let ids=Object.keys(atBossStats);if(!ids.length)return[];let L=['Boss 词条统计（出场 / 击杀 / 击杀率 / 平均击杀耗时 / 致死）：'];for(let id of ids){let a=AFFIXES[id],st=atBossStats[id];let rate=st.appear?Math.round(st.kill/st.appear*100):0;let avg=st.kill?(st.killTime/st.kill).toFixed(1):'-';L.push('  '+(a?a.name:id)+'：'+st.appear+' / '+st.kill+' / '+rate+'% / '+avg+' 秒 / '+st.death)}return L};
   let allCards=upgradePool.concat(corePool);
   let nameOf=id=>{let u=allCards.find(x=>x.id===id);return u?cardName(u):id};
   // ---- v3 无敌模式报表 ----
@@ -892,6 +904,11 @@ function autotestReport(){
     }
     let maxLv=Math.max.apply(null,atRuns.map(r=>r.level));
     lines.push('10 分钟最高等级：平均 '+((atRuns.reduce((a,r)=>a+r.level,0)/n).toFixed(1))+' 级，最高 '+maxLv+' 级');
+    let coreOffered=['fission','formation','tempo','pulse'].reduce((a,id)=>a+(atOfferedCounts[id]||0),0);
+    let coreRuns=atRuns.filter(r=>r.coreCards&&r.coreCards.length>0).length;
+    lines.push('核心卡：共出现 '+coreOffered+' 次，'+coreRuns+'/'+n+' 局拿到核心卡（'+Math.round(coreRuns/n*100)+'%）');
+    lines.push('用不上的卡出现次数：'+atDeadCards+' 次（无人机/护盾强化卡在没有对应 build 时出现）');
+    lines.push.apply(lines,bossStatLines());
     return lines.join('\n');
   }
   // ---- v2 普通模式报表（不变） ----
@@ -937,7 +954,8 @@ function autotestReport(){
     let topWave=dwKeys.length?dwKeys.reduce((a,b)=>deathDist[b]>deathDist[a]?b:a):'无';
     lines.push('机器人卡在哪：主要死因是'+topCause+'，最多死在第 '+topWave+' 波；'+(neverLvN>0?neverLvN+' 局整局没升过级，首次升级偏慢或捡球太少。':'首次升级平均 '+avgFirstLv.toFixed(1)+' 秒。'));
   }
-  return lines.join('\n');
+  lines.push.apply(lines,bossStatLines());
+    return lines.join('\n');
 }
 function autotestCopy(text,btn){
   let done=()=>{if(btn){btn.textContent='已复制';setTimeout(()=>{btn.textContent='复制结果'},1500)}};
@@ -948,6 +966,7 @@ function autotestCopy(text,btn){
 function autotestDone(){
   let text=autotestReport();
   if(atOrigSpawn){spawnEnemy=atOrigSpawn;dropOrb=atOrigDropOrb;gainXp=atOrigGainXp;atOrigSpawn=null;atOrigDropOrb=null;atOrigGainXp=null}
+  if(atOrigSpawnBoss){spawnBoss=atOrigSpawnBoss;atOrigSpawnBoss=null}
   save=atSaveSnap;
   soundOn=atSoundOn;musicOn=atSoundOn;
   if(atProgressEl){atProgressEl.remove();atProgressEl=null;}
