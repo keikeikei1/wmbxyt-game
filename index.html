@@ -460,10 +460,10 @@ function bossAffixTick(dt){
  if(has('regen')){a.regenT=(a.regenT||0)+dt;if(a.regenT>=8){a.regenT=0;let h=Math.round(b.maxHp*.02);b.hp=Math.min(b.maxHp,b.hp+h);floatText(b.x,b.y-70,'+'+h,'#7dffa8')}}
  if(has('double')&&a.volleyT>0){a.volleyT-=dt;if(a.volleyT<=0){a.volleyT=0;bossShoot(.35,a.volleyPattern)}}
  if(has('missile')){a.missileT=(a.missileT||0)+dt;let alive=enemyBullets.filter(x=>x.homing).length;if(a.missileT>=4.5&&alive<2){a.missileT=0;let ang=Math.atan2(player.y-b.y,player.x-b.x);enemyBullets.push({x:b.x,y:b.y+40,vx:Math.cos(ang)*210,vy:Math.sin(ang)*210,r:5,damage:12,color:'#ff4d6d',homing:true,life:4});beep(300,.08,'sawtooth',.03)}}
- if(has('laser')){let L=a.laser||(a.laser={state:'idle',t:0});L.t+=dt;if(L.state==='idle'&&L.t>=6){L.state='aim';L.t=0;L.x=player.x;L.y=player.y}else if(L.state==='aim'&&L.t>=.9){L.state='fire';L.t=0;if(distPointSeg(player.x,player.y,b.x,b.y+20,L.x,L.y)<26)damagePlayer(20);beep(140,.3,'sawtooth',.05)}else if(L.state==='fire'&&L.t>=.4){L.state='idle';L.t=0}}
- if(has('bombard')){a.bombT=(a.bombT||0)+dt;for(let z of(a.bombs||[])){z.t+=dt;if(z.t>=1.2){if(player.x>z.x-z.w/2&&player.x<z.x+z.w/2&&player.y>z.y-z.h/2&&player.y<z.y+z.h/2)damagePlayer(22);addParticle(z.x,z.y,'#ff6b4a',22,220);z.dead=true}}a.bombs=(a.bombs||[]).filter(z=>!z.dead);if(a.bombT>=7){a.bombT=0;a.bombs=a.bombs||[];for(let i=0;i<2;i++)a.bombs.push({x:rand(60,W-60),y:rand(300,620),w:120,h:90,t:0});toast('警告：区域轰炸来袭')}}
+ if(has('laser')){let L=a.laser||(a.laser={state:'idle',t:0});L.t+=dt;if(L.state==='idle'&&L.t>=6){L.state='aim';L.t=0;L.x=player.x;L.y=player.y}else if(L.state==='aim'&&L.t>=.9){L.state='fire';L.t=0;if(distPointSeg(player.x,player.y,b.x,b.y+20,L.x,L.y)<26)damagePlayer(20,'boss');beep(140,.3,'sawtooth',.05)}else if(L.state==='fire'&&L.t>=.4){L.state='idle';L.t=0}}
+ if(has('bombard')){a.bombT=(a.bombT||0)+dt;for(let z of(a.bombs||[])){z.t+=dt;if(z.t>=1.2){if(player.x>z.x-z.w/2&&player.x<z.x+z.w/2&&player.y>z.y-z.h/2&&player.y<z.y+z.h/2)damagePlayer(22,'boss');addParticle(z.x,z.y,'#ff6b4a',22,220);z.dead=true}}a.bombs=(a.bombs||[]).filter(z=>!z.dead);if(a.bombT>=7){a.bombT=0;a.bombs=a.bombs||[];for(let i=0;i<2;i++)a.bombs.push({x:rand(60,W-60),y:rand(300,620),w:120,h:90,t:0});toast('警告：区域轰炸来袭')}}
  if(has('emp')){a.empT=(a.empT||0)+dt;if(a.empT>=9){a.empT=0;a.jamT=2.5;toast('电磁干扰：无人机暂时离线')}if(a.jamT>0)a.jamT-=dt}
- if(has('mine')){a.mineT=(a.mineT||0)+dt;a.mines=a.mines||[];for(let m of a.mines){m.t+=dt;let boom=m.t>=4;if(!boom&&m.t>=1&&dist2(m,player)<31*31)boom=true;if(boom){if(dist2(m,player)<87*87)damagePlayer(18);addParticle(m.x,m.y,'#ff4d6d',20,240);m.dead=true}}a.mines=a.mines.filter(m=>!m.dead);if(a.mineT>=6&&a.mines.length<3){a.mineT=0;a.mines.push({x:rand(40,W-40),y:rand(300,550),t:0,r:14})}}
+ if(has('mine')){a.mineT=(a.mineT||0)+dt;a.mines=a.mines||[];for(let m of a.mines){m.t+=dt;let boom=m.t>=4;if(!boom&&m.t>=1&&dist2(m,player)<31*31)boom=true;if(boom){if(dist2(m,player)<87*87)damagePlayer(18,'boss');addParticle(m.x,m.y,'#ff4d6d',20,240);m.dead=true}}a.mines=a.mines.filter(m=>!m.dead);if(a.mineT>=6&&a.mines.length<3){a.mineT=0;a.mines.push({x:rand(40,W-40),y:rand(300,550),t:0,r:14})}}
  if(has('minions')){a.minionT=(a.minionT||0)+dt;if(a.minionT>=14){a.minionT=0;if(enemies.length<6){spawnEnemy({type:'scout',hp:6,maxHp:6,r:14,damage:8,points:8,speed:150});spawnEnemy({type:'scout',hp:6,maxHp:6,r:14,damage:8,points:8,speed:150})}}}
  if(has('repair')){a.repairT=(a.repairT||0)+dt;if(a.repairT>=15&&!enemies.some(e=>e.type==='repair')&&b.hp<b.maxHp*.9){a.repairT=0;spawnEnemy({type:'repair'})}for(let e of enemies){if(e.type==='repair'){e.healT=(e.healT||0)+dt;if(e.healT<=4&&b.hp<b.maxHp)b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.015*dt)}}}
  if(has('enrage')&&!a.enraged&&b.hp<b.maxHp*.3){a.enraged=true;toast('Boss 进入绝境反击');beep(90,.4,'sawtooth',.06)}
@@ -476,7 +476,9 @@ let fissionGuard=false;
 function fissionBlast(x,y){if(fissionGuard)return;fissionGuard=true;let R=CONFIG.CORE.fission.radius,dmg=player.damage*CONFIG.CORE.fission.dmgPct;addParticle(x,y,'#ffb86d',28,260);addParticle(x,y,'#ffd982',14,180);shake=Math.max(shake,7);beep(160,.18,'sawtooth',.05);for(let e of enemies){if(e.dead)continue;let d2=(e.x-x)**2+(e.y-y)**2;if(d2<(R+e.r)*(R+e.r)){e.hp-=dmg;e.flash=.1;if(e.hp<=0)killEnemy(e)}}fissionGuard=false}
 function pulseBlast(){let p=player,R=CONFIG.CORE.pulse.radius;p.pulseClock=CONFIG.CORE.pulse.cooldown;addParticle(p.x,p.y,'#68eaff',42,320);addParticle(p.x,p.y,'#ffffff',16,200);shake=Math.max(shake,14);flash=.22;beep(180,.4,'sawtooth',.06);beep(920,.2,'sine',.04);toast('护盾冲击！');for(let b of enemyBullets){let d2=(b.x-p.x)**2+(b.y-p.y)**2;if(d2<R*R){b.dead=true;addParticle(b.x,b.y,'#68eaff',3,60)}}enemyBullets=enemyBullets.filter(b=>!b.dead);for(let e of enemies){if(e.dead)continue;let dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;if(d<R+e.r){e.x=clamp(e.x+dx/d*CONFIG.CORE.pulse.knockback,20,W-20);e.y=clamp(e.y+dy/d*CONFIG.CORE.pulse.knockback,20,H-20)}}}
 function gainTempo(){let p=player,C=CONFIG.CORE.tempo;p.tempoStacks=Math.min(C.maxStacks,(p.tempoStacks||0)+1);p.tempoUntil=elapsed+C.windowSec;if(p.tempoStacks===1)floatText(p.x,p.y-55,'节拍 ×1','#ffd982');else floatText(p.x,p.y-55,'节拍 ×'+p.tempoStacks,'#ffd982')}
-function damagePlayer(d){if(player.invuln>0)return;if(player.shield>0){player.shield--;player.shieldClock=0;player.invuln=.35;addParticle(player.x,player.y,'#68eaff',12,100);toast('护盾抵消伤害');beep(900,.12,'sine');if(player.corePulse&&(player.pulseClock||0)<=0)pulseBlast();return}player.hp-=d;player.invuln=.65;shake=8;flash=.18;addParticle(player.x,player.y,'#ff6b88',10,120);beep(90,.18,'sawtooth',.04);if(player.hp<=0){if(player.hasRevive&&!player.reviveUsed){player.reviveUsed=true;player.hasRevive=false;player.hp=Math.round(player.maxHp*CONFIG.REVIVE.healPct);player.invuln=CONFIG.REVIVE.invulnSec;enemyBullets=[];addParticle(player.x,player.y,'#8cf0a8',30,220);floatText(player.x,player.y-40,'复活！','#8cf0a8');toast('复活道具已使用 · 2 秒无敌');beep(520,.3,'sine',.05);updateHud()}else endRun()}}
+// 死因记录（自动测试 v2 用）：最近一次造成血量伤害的来源（bullet/collision/selfdestruct/boss）
+let lastHitSrc=null;
+function damagePlayer(d,src){if(player.invuln>0)return;if(player.shield>0){player.shield--;player.shieldClock=0;player.invuln=.35;addParticle(player.x,player.y,'#68eaff',12,100);toast('护盾抵消伤害');beep(900,.12,'sine');if(player.corePulse&&(player.pulseClock||0)<=0)pulseBlast();return}if(src)lastHitSrc=src;player.hp-=d;player.invuln=.65;shake=8;flash=.18;addParticle(player.x,player.y,'#ff6b88',10,120);beep(90,.18,'sawtooth',.04);if(player.hp<=0){if(player.hasRevive&&!player.reviveUsed){player.reviveUsed=true;player.hasRevive=false;player.hp=Math.round(player.maxHp*CONFIG.REVIVE.healPct);player.invuln=CONFIG.REVIVE.invulnSec;enemyBullets=[];addParticle(player.x,player.y,'#8cf0a8',30,220);floatText(player.x,player.y-40,'复活！','#8cf0a8');toast('复活道具已使用 · 2 秒无敌');beep(520,.3,'sine',.05);updateHud()}else endRun()}}
 function gainXp(value){player.xp+=value;let n=0;while(player.xp>=player.nextXp){player.xp-=player.nextXp;player.level++;player.nextXp=Math.floor(player.nextXp*CONFIG.PLAYER.xpMult+CONFIG.PLAYER.xpAdd);n++}if(n>0){pendingLevels+=n;if(state==='playing')levelUp()}}
 function eggReset(){eggState.triggered.clear();eggState.killed.clear();eggState.bossStreak=0;eggState.bossSpawnAt=0;eggState.eliteKills=0;eggState.upgrades.clear();eggState.upgradeCounts={};eggState.coreCards.clear();eggState.lowHpT=0;eggState.specials=[];eggState.fxBg='normal';eggState.fxUntil=0;eggState.calmUntil=0;eggState.pendingSignal=false}
 function eggFx(bg,secs){eggState.fxBg=bg;eggState.fxUntil=elapsed+secs}
@@ -511,7 +513,7 @@ function updateSpecials(dt){
    s.fire-=dt;if(s.fire<=0){s.fire=2.2;s.aimT=.7;s.aimX=player.x;s.aimY=player.y}
    if(s.aimT>0){s.aimT-=dt;if(s.aimT<=0){let a=Math.atan2(s.aimY-s.y,s.aimX-s.x);for(let j=-1;j<=1;j++)enemyBullets.push({x:s.x,y:s.y+20,vx:Math.cos(a+j*.2)*270,vy:Math.sin(a+j*.2)*270,r:5,damage:16,color:'#e06bff'})}}
    s.sweepT-=dt;if(s.sweepT<=0){s.sweepT=8;s.sweepWarn=1;s.sweepY=rand(220,H-160)}
-   if(s.sweepWarn>0){s.sweepWarn-=dt;if(s.sweepWarn<=0){if(Math.abs(player.y-s.sweepY)<30)damagePlayer(20);addParticle(player.x,s.sweepY,'#ff5e8a',20,200);shake=10}}
+   if(s.sweepWarn>0){s.sweepWarn-=dt;if(s.sweepWarn<=0){if(Math.abs(player.y-s.sweepY)<30)damagePlayer(20,'boss');addParticle(player.x,s.sweepY,'#ff5e8a',20,200);shake=10}}
    s.blinkT-=dt;if(s.blinkT<=0){s.blinkT=12;s.blinkWarn=.5}
    if(s.blinkWarn>0){s.blinkWarn-=dt;if(s.blinkWarn<=0){s.x=clamp(rand(80,W-80),80,W-80);s.y=rand(120,220)}}
    if(s.hp<s.maxHp*.66&&s.shards<2){s.shards=2;for(let i=0;i<2;i++)spawnEnemy({type:'scout'})}
@@ -543,15 +545,15 @@ function update(delta){hitSfxClock=Math.max(0,hitSfxClock-delta);dt=Math.min(del
  waveClock+=dt;if(waveClock>CONFIG.WAVE.duration){wave++;waveClock=0;toast('进入第 '+wave+' 波 · 敌方火力增强');}
  spawnClock-=dt;if(spawnClock<=0&&!boss&&elapsed>=eggState.calmUntil){if(wave%CONFIG.WAVE.bossEvery===0&&waveClock<CONFIG.WAVE.bossSpawnWindow&&bossWave!==wave){spawnBoss()}else{spawnEnemy();spawnClock=Math.max(CONFIG.DIFFICULTY.spawnFloorByPhase[phaseIndex()],CONFIG.SPAWN.base-wave*CONFIG.SPAWN.perWave)*rand(CONFIG.SPAWN.jitterMin,CONFIG.SPAWN.jitterMax)}}let pi=phaseIndex();if(pi!==lastPhase){lastPhase=pi;toast('进入'+CONFIG.PHASES[pi].name)}
  for(let e of enemies){e.y+=e.speed*dt;e.phase+=dt*2.4;if(e.type==='weaver')e.x=e.baseX+Math.sin(e.phase)*e.amp;else if(e.type==='scout')e.x+=Math.sin(e.phase*.7)*12*dt;e.fire-=dt;e.flash=Math.max(0,e.flash-dt);if(e.fire<=0&&e.y>30&&e.y<H-100&&elapsed>=eggState.calmUntil){enemyShoot(e);e.fire=rand(e.type==='sniper'?1.3:2.1,e.type==='brute'?3.5:3.4)}if(e.type==='repair'){for(let o of enemies){if(o!==e&&!o.dead&&o.hp<o.maxHp&&dist2(e,o)<130*130)o.hp=Math.min(o.maxHp,o.hp+3*dt)}}if(e.type==='bomber'){e.bombT=(e.bombT||CONFIG.ZONE.interval)-dt;if(e.bombT<=0&&e.y>30&&e.y<H-200){e.bombT=CONFIG.ZONE.interval;zones.push({x:clamp(player.x+rand(-40,40),50,W-50),y:clamp(player.y+rand(-30,30),300,H-80),r:CONFIG.ZONE.radius,t:0,duration:CONFIG.ZONE.warnSec,damage:CONFIG.ZONE.damage})}}}
- if(boss){let b=boss;let C=b.afx.charge||(b.afx.charge={state:'idle',t:0,tx:0,ty:0});b.phase+=dt*(b.afx&&b.afx.enraged?1.15:1);C.t+=dt;if(C.state==='idle'){b.y+=(b.targetY-b.y)*Math.min(1,dt*1.1);b.x=W/2+Math.sin(b.phase*.7)*125;b.fire-=dt;if(b.fire<=0){bossShoot();b.fire=(CONFIG.BOSS.fireInterval-Math.min(CONFIG.BOSS.fireMinReduction,wave*CONFIG.BOSS.firePerWave))*bossFireMult(b)}let si=b.affixes.includes('escort')?12:CONFIG.BOSS.summonInterval;b.afx.summonT=(b.afx.summonT||0)+dt;if(b.afx.summonT>=si){b.afx.summonT=0;if(enemies.length<6){spawnEnemy();spawnEnemy()}}if(C.t>=CONFIG.BOSS.chargeInterval){C.state='aim';C.t=0;C.tx=player.x;C.ty=player.y;toast('警告：Boss 即将冲锋');beep(200,.2,'sawtooth',.04)}}else if(C.state==='aim'){if(C.t>=CONFIG.BOSS.chargeAimSec){C.state='dive';C.t=0;C.hit=false}}else if(C.state==='dive'){let dx=C.tx-b.x,dy=C.ty-b.y,d=Math.hypot(dx,dy)||1,sp=CONFIG.BOSS.chargeSpeed*dt;b.x+=dx/d*Math.min(sp,d);b.y+=dy/d*Math.min(sp,d);if(!C.hit&&(player.x-b.x)**2+(player.y-b.y)**2<(b.r+17)**2){C.hit=true;damagePlayer(CONFIG.BOSS.chargeDamage)}if(C.t>=CONFIG.BOSS.chargeDiveSec||d<20){C.state='return';C.t=0}}else if(C.state==='return'){let dx=W/2-b.x,dy=b.targetY-b.y,d=Math.hypot(dx,dy)||1,sp=CONFIG.BOSS.chargeReturnSpeed*dt;b.x+=dx/d*Math.min(sp,d);b.y+=dy/d*Math.min(sp,d);if(C.t>=3||d<12){C.state='idle';C.t=0;b.x=W/2;b.y=b.targetY}}}
+ if(boss){let b=boss;let C=b.afx.charge||(b.afx.charge={state:'idle',t:0,tx:0,ty:0});b.phase+=dt*(b.afx&&b.afx.enraged?1.15:1);C.t+=dt;if(C.state==='idle'){b.y+=(b.targetY-b.y)*Math.min(1,dt*1.1);b.x=W/2+Math.sin(b.phase*.7)*125;b.fire-=dt;if(b.fire<=0){bossShoot();b.fire=(CONFIG.BOSS.fireInterval-Math.min(CONFIG.BOSS.fireMinReduction,wave*CONFIG.BOSS.firePerWave))*bossFireMult(b)}let si=b.affixes.includes('escort')?12:CONFIG.BOSS.summonInterval;b.afx.summonT=(b.afx.summonT||0)+dt;if(b.afx.summonT>=si){b.afx.summonT=0;if(enemies.length<6){spawnEnemy();spawnEnemy()}}if(C.t>=CONFIG.BOSS.chargeInterval){C.state='aim';C.t=0;C.tx=player.x;C.ty=player.y;toast('警告：Boss 即将冲锋');beep(200,.2,'sawtooth',.04)}}else if(C.state==='aim'){if(C.t>=CONFIG.BOSS.chargeAimSec){C.state='dive';C.t=0;C.hit=false}}else if(C.state==='dive'){let dx=C.tx-b.x,dy=C.ty-b.y,d=Math.hypot(dx,dy)||1,sp=CONFIG.BOSS.chargeSpeed*dt;b.x+=dx/d*Math.min(sp,d);b.y+=dy/d*Math.min(sp,d);if(!C.hit&&(player.x-b.x)**2+(player.y-b.y)**2<(b.r+17)**2){C.hit=true;damagePlayer(CONFIG.BOSS.chargeDamage,'boss')}if(C.t>=CONFIG.BOSS.chargeDiveSec||d<20){C.state='return';C.t=0}}else if(C.state==='return'){let dx=W/2-b.x,dy=b.targetY-b.y,d=Math.hypot(dx,dy)||1,sp=CONFIG.BOSS.chargeReturnSpeed*dt;b.x+=dx/d*Math.min(sp,d);b.y+=dy/d*Math.min(sp,d);if(C.t>=3||d<12){C.state='idle';C.t=0;b.x=W/2;b.y=b.targetY}}}
  if(boss)bossAffixTick(dt);
  for(let b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt}bullets=bullets.filter(b=>b.life>0&&b.y>-30&&b.x>-30&&b.x<W+30);
  for(let b of enemyBullets){if(b.homing&&player){let a=Math.atan2(player.y-b.y,player.x-b.x),ca=Math.atan2(b.vy,b.vx),da=((a-ca+Math.PI*3)%(Math.PI*2))-Math.PI,na=ca+clamp(da,-2.2*dt,2.2*dt),sp=Math.hypot(b.vx,b.vy);b.vx=Math.cos(na)*sp;b.vy=Math.sin(na)*sp;if(Math.random()<.5)addParticle(b.x,b.y,'#ff4d6d',1,20)}b.x+=b.vx*dt;b.y+=b.vy*dt;b.life=(b.life??5)-dt;if(b.homing&&b.life<=0)addParticle(b.x,b.y,'#ff4d6d',6,80)}enemyBullets=enemyBullets.filter(b=>b.life>0&&b.y<H+40&&b.x>-40&&b.x<W+40);
  for(let b of bullets){if(b.hit)continue;for(let e of enemies){if(e.dead)continue;let rr=e.r+b.r;if((e.x-b.x)**2+(e.y-b.y)**2<rr*rr){let crit=Math.random()<p.crit,dmg=b.damage*(crit?p.critMult:1);e.hp-=dmg;e.flash=.08;if(crit){floatText(e.x,e.y-20,'CRIT!','#ffd982');if(p.coreTempo)gainTempo()}addParticle(b.x,b.y,crit?'#ffe38c':'#85eaff',crit?4:2,45);if(e.hp<=0){killEnemy(e);if(p.coreFission&&b.pierce>0)fissionBlast(e.x,e.y)}else hitSound(.45);if(b.pierce>0){b.pierce--;b.damage*=.78}else b.hit=true;break}}if(!b.hit&&boss){if(Math.abs(b.x-boss.x)<boss.r&&Math.abs(b.y-boss.y)<boss.r*.68){let crit=Math.random()<p.crit,dmg=b.damage*(crit?p.critMult:1);boss.hp-=bossShielded()?dmg*.3:dmg;addParticle(b.x,b.y,crit?'#ffe28a':'#84eaff',3,35);if(crit){floatText(boss.x,boss.y-65,'CRIT!','#ffd982');if(p.coreTempo)gainTempo()};if(b.pierce>0){b.pierce--;b.damage*=.8}else b.hit=true;if(boss.hp<=0){let bx=boss.x,by=boss.y;boss=null;bossKills++;let fast=elapsed-eggState.bossSpawnAt<=25;eggState.bossStreak=fast?eggState.bossStreak+1:0;if(wave>=9&&fast&&!player.reviveUsed&&!eggState.triggered.has('signal')&&!eggState.pendingSignal){if(eggState.specials.length===0){if(triggerEgg('signal')){spawnSpecial('remnant');toast('信号……反向了');eggSound()}}else eggState.pendingSignal=true}$('bossHud').style.display='none';runScore+=CONFIG.SCORE.bossBase+wave*CONFIG.SCORE.bossPerWave;for(let i=0;i<16;i++)dropOrb(bx+rand(-48,48),by+rand(-20,20),3);addParticle(bx,by,'#ffb86d',65,300);shake=18;toast('Boss 已击破！获得大量积分');beep(70,.7,'sawtooth',.06)}else hitSound(.45);}}}
  bullets=bullets.filter(b=>!b.hit);
- for(let b of enemyBullets){if((b.x-p.x)**2+(b.y-p.y)**2<(b.r+17)**2){b.dead=true;damagePlayer(b.damage)}}enemyBullets=enemyBullets.filter(b=>!b.dead);for(let z of zones){z.t+=dt;if(z.t>=z.duration){if((player.x-z.x)**2+(player.y-z.y)**2<z.r*z.r)damagePlayer(z.damage);addParticle(z.x,z.y,'#ff6b4a',18,200);z.dead=true}}zones=zones.filter(z=>!z.dead);
- for(let e of enemies){if((e.x-p.x)**2+(e.y-p.y)**2<(e.r+17)**2){e.dead=true;damagePlayer(e.damage+8);addParticle(e.x,e.y,'#ff916f',12,150)}}enemies=enemies.filter(e=>!e.dead&&e.y<H+80);
- if(boss&&Math.abs(boss.x-p.x)<boss.r*.72&&Math.abs(boss.y-p.y)<boss.r*.65)damagePlayer(28);
+ for(let b of enemyBullets){if((b.x-p.x)**2+(b.y-p.y)**2<(b.r+17)**2){b.dead=true;damagePlayer(b.damage,'bullet')}}enemyBullets=enemyBullets.filter(b=>!b.dead);for(let z of zones){z.t+=dt;if(z.t>=z.duration){if((player.x-z.x)**2+(player.y-z.y)**2<z.r*z.r)damagePlayer(z.damage,'boss');addParticle(z.x,z.y,'#ff6b4a',18,200);z.dead=true}}zones=zones.filter(z=>!z.dead);
+ for(let e of enemies){if((e.x-p.x)**2+(e.y-p.y)**2<(e.r+17)**2){e.dead=true;damagePlayer(e.damage+8,e.type==='bomber'?'selfdestruct':'collision');addParticle(e.x,e.y,'#ff916f',12,150)}}enemies=enemies.filter(e=>!e.dead&&e.y<H+80);
+ if(boss&&Math.abs(boss.x-p.x)<boss.r*.72&&Math.abs(boss.y-p.y)<boss.r*.65)damagePlayer(28,'boss');
  for(let o of orbs){o.phase+=dt*3;let d2=dist2(o,p),mag=p.magnet+(o.type==='heal'?20:0);if(d2<mag*mag){let d=Math.sqrt(d2)||1;o.vx+=(p.x-o.x)/d*430*dt;o.vy+=(p.y-o.y)/d*430*dt}else{o.vy=Math.min((o.vy||0)+185*dt,300)}o.x+=o.vx*dt;o.y+=o.vy*dt;o.vx*=Math.pow(.58,dt);o.vy*=Math.pow(.995,dt);if(d2<26*26){o.dead=true;if(o.type==='heal'){p.hp=Math.min(p.maxHp,p.hp+22);floatText(p.x,p.y-45,'+22 HP','#8cf0a8')}else if(o.type==='revive'){if(p.reviveUsed){runScore+=10;floatText(p.x,p.y-45,'+10','#ffd982')}else{p.hasRevive=true;floatText(p.x,p.y-45,'获得复活道具','#8cf0a8');toast('获得复活道具 · 死亡时自动复活一次')}updateHud()}else{gainXp(o.value);beep(1000,.035,'sine',.009)}}}orbs=orbs.filter(o=>!o.dead&&o.y<H+40);
  for(let a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vx*=Math.pow(.08,dt);a.vy*=Math.pow(.08,dt);a.life-=dt}particles=particles.filter(a=>a.life>0);
  for(let a of floating){a.y-=30*dt;a.life-=dt}floating=floating.filter(a=>a.life>0);
@@ -676,31 +678,56 @@ const AUTOTEST_Q=(()=>{try{let m=/(?:[?&])autotest(?:=([^&#]*))?/.exec(location.
 if(AUTOTEST_Q!==null)AUTOTEST=true;
 const AT_STEP=1/60,AT_MAX_SEC=1800,AT_CHUNK=600;
 let atTotal=AUTOTEST_Q||20,atRuns=[],atIndex=0,atCapped=false,atSaveSnap=null,atSoundOn=true,atProgressEl=null;
-// 简易 AI：躲最近的子弹与自爆敌机，附近有能量球就去捡，否则回中下安全区
+let atOfferedCounts={},atFirstLevelAt=null; // v2：每张卡出现次数（累计），本局首次升级秒数
+const AT_UPGRADE_PRIORITY=['shield','repair','maxHp','shieldRegen','damage','rate','pierce','spread','crit','overdrive','drone','droneDmg','droneRate','magnet','speed']; // v2：升级优先生命/护盾/伤害
+// 自动测试 v2 AI：预测子弹轨迹（往前推 0.5 秒）、下半屏活动、优先躲自爆与狙击弹
 function autotestAI(){
   if(!player)return;
   let px=player.x,py=player.y,tx=px,ty=py;
+  const PRED=0.5; // 预测 0.5 秒后的子弹位置
+  // 1. 最危险的子弹：用 0.5 秒后的预测位置算，离玩家最近且会命中的
   let threat=null,td=Infinity;
-  for(let b of enemyBullets){let d=(b.x-px)*(b.x-px)+(b.y-py)*(b.y-py);if(d<td){td=d;threat=b}}
-  let foe=null,fd=Infinity;
-  for(let e of enemies){if(e.dead)continue;let d=(e.x-px)*(e.x-px)+(e.y-py)*(e.y-py);if(d<fd){fd=d;foe=e}}
-  let orb=null,od=Infinity;
-  for(let o of orbs){if(o.dead)continue;let d=(o.x-px)*(o.x-px)+(o.y-py)*(o.y-py);if(d<od){od=d;orb=o}}
-  if(threat&&td<150*150){
-    // 子弹瞄着玩家打：沿子弹速度的垂直方向闪避（取远离子弹的那一侧）
-    let sp=Math.hypot(threat.vx,threat.vy)||1;
-    let nx=-threat.vy/sp,ny=threat.vx/sp;
-    if((px-threat.x)*nx+(py-threat.y)*ny<0){nx=-nx;ny=-ny}
-    tx=px+nx*100;ty=py+ny*100;
-  }else if(foe&&fd<(foe.type==='bomber'?170*170:80*80)){
-    let dx=px-foe.x,dy=py-foe.y,len=Math.hypot(dx,dy)||1;
-    tx=px+dx/len*110;ty=py+dy/len*110;
-  }else if(orb&&od<320*320){
-    tx=orb.x;ty=orb.y;
-  }else{
-    tx=W/2;ty=H-260;
+  for(let b of enemyBullets){
+    let fx=b.x+(b.vx||0)*PRED,fy=b.y+(b.vy||0)*PRED;
+    let d=Math.min((fx-px)*(fx-px)+(fy-py)*(fy-py),(b.x-px)*(b.x-px)+(b.y-py)*(b.y-py));
+    if(d<td){td=d;threat={b:b,fx:fx,fy:fy}}
   }
-  player.targetX=clamp(tx,25,W-25);
+  // 2. 最危险的敌机：bomber（自爆）半径大，其余敌机半径小
+  let foe=null,fd=Infinity;
+  for(let e of enemies){
+    if(e.dead)continue;
+    let d=(e.x-px)*(e.x-px)+(e.y-py)*(e.y-py);
+    if(d<fd){fd=d;foe=e}
+  }
+  // 3. 决策：迫在眉睫的子弹先躲（预测位置 <60px 立即躲），其余情况优先捡能量球升级
+  let orb=null,od=Infinity;
+  for(let o of orbs){
+    if(o.dead)continue;
+    let d=(o.x-px)*(o.x-px)+(o.y-py)*(o.y-py);
+    if(d<od){od=d;orb=o}
+  }
+  if(threat&&td<60*60){
+    // 沿子弹速度的垂直方向闪避，取远离预测落点的一侧
+    let sp=Math.hypot(threat.b.vx,threat.b.vy)||1;
+    let nx=-threat.b.vy/sp,ny=threat.b.vx/sp;
+    if((px-threat.fx)*nx+(py-threat.fy)*ny<0){nx=-nx;ny=-ny}
+    tx=px+nx*150;ty=py+ny*150;
+  }else if(foe&&fd<(foe.type==='bomber'?220*220:90*90)){
+    let dx=px-foe.x,dy=py-foe.y,len=Math.hypot(dx,dy)||1;
+    tx=px+dx/len*130;ty=py+dy/len*130;
+  }else if(orb&&od<250*250){
+    tx=orb.x;ty=orb.y;
+  }else if(threat&&td<100*100){
+    // 子弹 0.5 秒后会靠近（<100px），提前横向闪避
+    let sp=Math.hypot(threat.b.vx,threat.b.vy)||1;
+    let nx=-threat.b.vy/sp,ny=threat.b.vx/sp;
+    if((px-threat.fx)*nx+(py-threat.fy)*ny<0){nx=-nx;ny=-ny}
+    tx=px+nx*150;ty=py+ny*150;
+  }else{
+    tx=W/2;ty=H-220;
+  }
+  // 避免贴边：x 留 60 边距；Y 全屏活动（下半屏偏好只用于安全区回位，不硬夹躲闪）
+  player.targetX=clamp(tx,60,W-60);
   player.targetY=clamp(ty,95,H-55);
 }
 function autotestBoot(){
@@ -717,8 +744,19 @@ function autotestBoot(){
   setTimeout(autotestChunk,0);
 }
 function autotestFinishRun(capped){
-  atRuns.push({survived:Math.floor(elapsed),wave:wave,kills:kills,deathWave:wave,capped:!!capped,upgrades:Object.assign({},eggState.upgradeCounts),coreCards:[...eggState.coreCards]});
+  atRuns.push({survived:Math.floor(elapsed),wave:wave,kills:kills,deathWave:wave,capped:!!capped,deathCause:capped?null:(lastHitSrc||'unknown'),level:player.level,firstLevelAt:atFirstLevelAt,upgrades:Object.assign({},eggState.upgradeCounts),coreCards:[...eggState.coreCards]});
   atIndex++;
+}
+function autotestPick(){
+  // v2：优先选核心卡，再按生命/护盾/伤害优先顺序选
+  let core=upgradeChoices.find(u=>u.isCore);
+  if(core)return upgradeChoices.indexOf(core);
+  let best=-1,bestPri=Infinity;
+  for(let i=0;i<upgradeChoices.length;i++){
+    let p=AT_UPGRADE_PRIORITY.indexOf(upgradeChoices[i].id);
+    if(p>=0&&p<bestPri){bestPri=p;best=i}
+  }
+  return best>=0?best:0;
 }
 function autotestChunk(){
   let steps=0;
@@ -726,18 +764,22 @@ function autotestChunk(){
     if(state==='gameover'){
       autotestFinishRun(atCapped);atCapped=false;
       if(atIndex>=atTotal){autotestDone();return;}
+      lastHitSrc=null;atFirstLevelAt=null;
       startRun();
       continue;
     }
     if(state==='levelup'){
-      if(upgradeChoices.length)chooseUpgrade(Math.floor(Math.random()*upgradeChoices.length));
-      else{pendingLevels=0;state='playing';hideOverlay();}
+      if(upgradeChoices.length){
+        for(let u of upgradeChoices)atOfferedCounts[u.id]=(atOfferedCounts[u.id]||0)+1;
+        chooseUpgrade(autotestPick());
+      }else{pendingLevels=0;state='playing';hideOverlay();}
       continue;
     }
-    if(state!=='playing'){startRun();continue;}
+    if(state!=='playing'){lastHitSrc=null;atFirstLevelAt=null;startRun();continue;}
     if(elapsed>=AT_MAX_SEC){atCapped=true;endRun(true);continue;}
     autotestAI();
     update(AT_STEP);
+    if(atFirstLevelAt===null&&player.level>1)atFirstLevelAt=elapsed;
     steps++;
   }
   if(atProgressEl)atProgressEl.textContent='自动测试进行中：'+atIndex+'/'+atTotal+' 局 · 当前第 '+wave+' 波 · 已存活 '+Math.floor(elapsed)+' 秒';
@@ -754,19 +796,45 @@ function autotestReport(){
   let upCounts={};
   for(let r of atRuns)for(let id in r.upgrades)upCounts[id]=(upCounts[id]||0)+r.upgrades[id];
   let cappedN=atRuns.filter(r=>r.capped).length;
+  // v2：死因占比（只统计阵亡局）
+  let deadRuns=atRuns.filter(r=>!r.capped);
+  let causeCounts={};
+  for(let r of deadRuns)causeCounts[r.deathCause||'unknown']=(causeCounts[r.deathCause||'unknown']||0)+1;
+  let causeName={bullet:'子弹',collision:'碰撞',selfdestruct:'自爆',boss:'Boss 技能',unknown:'未知'};
+  // v2：死亡时平均等级
+  let avgLv=deadRuns.length?deadRuns.reduce((a,r)=>a+r.level,0)/deadRuns.length:0;
+  // v2：首次升级秒数（只统计升过级的局）
+  let lvRuns=atRuns.filter(r=>r.firstLevelAt!==null&&r.firstLevelAt!==undefined);
+  let avgFirstLv=lvRuns.length?lvRuns.reduce((a,r)=>a+r.firstLevelAt,0)/lvRuns.length:0;
+  let neverLvN=n-lvRuns.length;
   let allCards=upgradePool.concat(corePool);
   let nameOf=id=>{let u=allCards.find(x=>x.id===id);return u?cardName(u):id};
   let lines=[];
-  lines.push('SKYBREAK 自动测试（'+n+' 局）');
+  lines.push('SKYBREAK 自动测试 v2（'+n+' 局）');
   lines.push('平均存活：'+avgS.toFixed(1)+' 秒，最长 '+maxS+' 秒，最短 '+minS+' 秒');
   lines.push('平均到达波次：'+avgW.toFixed(1));
+  lines.push('目标：平均存活 ≥ 180 秒 → '+(avgS>=180?'✅ 达成':'❌ 未达成（'+avgS.toFixed(1)+' 秒）'));
   lines.push('死亡波次分布：');
   let dwKeys=Object.keys(deathDist).map(Number).sort((a,b)=>a-b);
   for(let w of dwKeys)lines.push('  第 '+w+' 波：'+deathDist[w]+' 局');
-  lines.push('各升级被选次数：');
-  let upKeys=Object.keys(upCounts).sort((a,b)=>upCounts[b]-upCounts[a]);
-  for(let id of upKeys)lines.push('  '+nameOf(id)+'：'+upCounts[id]+' 次');
+  lines.push('死因占比（'+deadRuns.length+' 局阵亡）：');
+  let cKeys=Object.keys(causeCounts).sort((a,b)=>causeCounts[b]-causeCounts[a]);
+  for(let c of cKeys)lines.push('  '+(causeName[c]||c)+'：'+causeCounts[c]+' 局（'+(causeCounts[c]/deadRuns.length*100).toFixed(0)+'%）');
+  lines.push('死亡时平均等级：'+avgLv.toFixed(1)+' 级');
+  lines.push('首次升级平均：'+(lvRuns.length?avgFirstLv.toFixed(1)+' 秒':'无')+'（'+neverLvN+' 局整局没升过级）');
+  lines.push('各升级选择率（被选 / 出现）：');
+  let upKeys=Object.keys(atOfferedCounts).sort((a,b)=>(upCounts[b]||0)-(upCounts[a]||0));
+  for(let id of upKeys){
+    let picked=upCounts[id]||0,offered=atOfferedCounts[id]||0;
+    lines.push('  '+nameOf(id)+'：'+picked+' / '+offered+'（'+(offered?Math.round(picked/offered*100):0)+'%）');
+  }
   if(cappedN>0)lines.push('（其中 '+cappedN+' 局达到 30 分钟上限，未阵亡）');
+  if(avgS<180){
+    // 机器人卡在哪：死因第一 + 死亡波次第一 + 首次升级情况
+    let topCause=cKeys.length?causeName[cKeys[0]]||cKeys[0]:'无';
+    let topWave=dwKeys.length?dwKeys.reduce((a,b)=>deathDist[b]>deathDist[a]?b:a):'无';
+    lines.push('机器人卡在哪：主要死因是'+topCause+'，最多死在第 '+topWave+' 波；'+(neverLvN>0?neverLvN+' 局整局没升过级，首次升级偏慢或捡球太少。':'首次升级平均 '+avgFirstLv.toFixed(1)+' 秒。'));
+  }
   return lines.join('\n');
 }
 function autotestCopy(text,btn){
