@@ -79,6 +79,8 @@ h1{font-size:32px;letter-spacing:2px;margin:4px 0 1px;line-height:1.1;text-shado
 /* ===== CSS §F  提示与响应式 ===== */
 #toast{position:absolute;z-index:9;left:50%;top:25%;transform:translate(-50%,-10px);background:#07182beF;border:1px solid #71dfff66;color:#e8f8ff;border-radius:30px;padding:9px 15px;font-size:11px;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;box-shadow:0 8px 30px #0008}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+/* 自动测试：遮罩/HUD/提示不显示（DOM 仍在，升级与结算的按钮绑定不会报空） */
+body.autotest #overlay,body.autotest #topHud,body.autotest #hudActions,body.autotest #bottomHint,body.autotest #toast,body.autotest #bossIntro{display:none!important}
 #bottomHint{position:absolute;z-index:2;bottom:calc(env(safe-area-inset-bottom,8px) + 13px);left:0;right:0;text-align:center;color:#a1c4e4a8;font-size:10px;letter-spacing:1px;pointer-events:none;display:none;text-shadow:0 2px 8px #000}
 @media(min-width:600px){#gameShell{border-radius:22px;height:min(96dvh,900px)}.panel{padding:25px 22px}}
 @media(max-height:680px){.panel{padding:16px}.brandMark{width:50px;height:50px;font-size:26px}.brand{margin-bottom:8px}h1{font-size:27px}.tagline{margin:9px 4px 12px}.miniStats{margin:12px 0 9px}.upgradeCard{min-height:59px;padding:8px}.upgradeIcon{width:36px;height:36px}}
@@ -338,7 +340,7 @@ const SAVE_VERSION=2;
 const defaultSave={version:SAVE_VERSION,best:0,bestScore:0,bestSurvival:0,runs:0,totalKills:0,eggs:{}};
 let save=loadSave();
 function loadSave(){let raw=localStorage.getItem(SAVE_KEY)||'{}';try{let s=JSON.parse(raw);if(!s||typeof s!=='object')return structuredClone(defaultSave);if(s.version!==SAVE_VERSION){try{localStorage.setItem('skybreak_save_backup_'+Date.now(),raw);let keys=[];for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));for(let k of keys){if(k.indexOf('skybreak_save_backup_')===0&&Date.now()-+k.slice(21)>7*864e5)localStorage.removeItem(k)}}catch(e){}let m=Object.assign({},defaultSave);if(typeof s.best==='number')m.best=s.best;if(typeof s.bestScore==='number')m.bestScore=s.bestScore;if(typeof s.bestSurvival==='number')m.bestSurvival=s.bestSurvival;if(typeof s.runs==='number')m.runs=s.runs;if(typeof s.totalKills==='number')m.totalKills=s.totalKills;if(s.eggs&&typeof s.eggs==='object')m.eggs=s.eggs;return m}return Object.assign({},defaultSave,s)}catch(e){return structuredClone(defaultSave)}}
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+function persist(){if(AUTOTEST)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
 function normalizeSave(raw){let o={version:2};for(let k of['best','bestScore','bestSurvival','runs','totalKills'])o[k]=raw&&typeof raw[k]==='number'?raw[k]:defaultSave[k];o.eggs=raw&&typeof raw.eggs==='object'?raw.eggs:{};return o}
 
 // ============================================================
@@ -347,6 +349,7 @@ function normalizeSave(raw){let o={version:2};for(let k of['best','bestScore','b
 let state='menu',last=0,dt=0,elapsed=0,runScore=0,kills=0,bossKills=0,pendingLevels=0,wave=1,waveClock=0,boss=null,bossWave=0,spawnClock=0,shake=0,flash=0,lastPhase=0;
 let player=null,bullets=[],enemyBullets=[],enemies=[],orbs=[],particles=[],stars=[],floating=[],drones=[],zones=[];
 let soundOn=true,musicOn=true,audioCtx=null,upgradeChoices=[],lastHud=0,menuStars=[];
+let AUTOTEST=false; // 自动测试模式（?autotest=N）：为 true 时屏蔽渲染/声音/存写/网络，普通访问恒为 false
 let lastBossCombo=[];
 const eggState={triggered:new Set(),killed:new Set(),bossStreak:0,bossSpawnAt:0,eliteKills:0,upgrades:new Set(),upgradeCounts:{},coreCards:new Set(),lowHpT:0,specials:[],fxBg:'normal',fxUntil:0,calmUntil:0,pendingSignal:false};
 let musicTimer=null,musicStep=0,hitSfxClock=0;
@@ -360,13 +363,13 @@ const Cloud={
  base:'https://skybreak-api.wmbxyt.workers.dev',
  token:null,user:null,expiresAt:0,rev:null,conflictPending:false,conflictShown:false,syncedOnce:false,queue:[],
  loadLocal(){try{this.token=localStorage.getItem('skybreak_cloud_token');let u=localStorage.getItem('skybreak_cloud_user');this.user=u?JSON.parse(u):null;this.expiresAt=+(localStorage.getItem('skybreak_cloud_expires')||0);let r=localStorage.getItem('skybreak_cloud_rev');this.rev=r===null?null:+r;let q=localStorage.getItem('skybreak_run_queue');this.queue=q?JSON.parse(q):[]}catch(e){this.token=null;this.user=null;this.queue=[]}},
- saveLocal(){try{if(this.token)localStorage.setItem('skybreak_cloud_token',this.token);else localStorage.removeItem('skybreak_cloud_token');if(this.user)localStorage.setItem('skybreak_cloud_user',JSON.stringify(this.user));localStorage.setItem('skybreak_cloud_expires',String(this.expiresAt));if(this.rev===null)localStorage.removeItem('skybreak_cloud_rev');else localStorage.setItem('skybreak_cloud_rev',String(this.rev));localStorage.setItem('skybreak_run_queue',JSON.stringify(this.queue))}catch(e){}},
- async req(path,opt){let ac=null,to=null;if(typeof AbortController!=='undefined'){ac=new AbortController();to=setTimeout(()=>ac.abort(),15000)}let res;try{res=await fetch(this.base+path,{...(ac?{signal:ac.signal}:{}),headers:{'Content-Type':'application/json',...(this.token?{Authorization:'Bearer '+this.token}:{})},...(opt||{})})}finally{if(to)clearTimeout(to)}if(res.status===401&&this.token){this.token=null;this.user=null;this.expiresAt=0;this.saveLocal()}let data=null;try{data=await res.json()}catch(e){}return{status:res.status,data}},
+ saveLocal(){if(AUTOTEST)return;try{if(this.token)localStorage.setItem('skybreak_cloud_token',this.token);else localStorage.removeItem('skybreak_cloud_token');if(this.user)localStorage.setItem('skybreak_cloud_user',JSON.stringify(this.user));localStorage.setItem('skybreak_cloud_expires',String(this.expiresAt));if(this.rev===null)localStorage.removeItem('skybreak_cloud_rev');else localStorage.setItem('skybreak_cloud_rev',String(this.rev));localStorage.setItem('skybreak_run_queue',JSON.stringify(this.queue))}catch(e){}},
+ async req(path,opt){if(AUTOTEST)return{status:0,data:null};let ac=null,to=null;if(typeof AbortController!=='undefined'){ac=new AbortController();to=setTimeout(()=>ac.abort(),15000)}let res;try{res=await fetch(this.base+path,{...(ac?{signal:ac.signal}:{}),headers:{'Content-Type':'application/json',...(this.token?{Authorization:'Bearer '+this.token}:{})},...(opt||{})})}finally{if(to)clearTimeout(to)}if(res.status===401&&this.token){this.token=null;this.user=null;this.expiresAt=0;this.saveLocal()}let data=null;try{data=await res.json()}catch(e){}return{status:res.status,data}},
  async ensureGuest(){if(this.token&&this.expiresAt>Date.now()/1000+60)return true;try{let r=await this.req('/v1/guest',{method:'POST',body:'{}'});if(r.status!==201||!r.data||!r.data.token)return false;this.token=r.data.token;this.user=r.data.user;this.expiresAt=r.data.expiresAt||0;this.saveLocal();return true}catch(e){return false}},
  async loadCloudSave(){if(!await this.ensureGuest())return null;try{let r=await this.req('/v1/save');if(r.status!==200||!r.data)return null;this.rev=r.data.rev;this.saveLocal();return r.data.save||null}catch(e){return null}},
  async pushCloudSave(){if(!await this.ensureGuest())return'error';try{let r=await this.req('/v1/save',{method:'PUT',body:JSON.stringify({expectedRev:this.rev,save})});if(r.status===200){this.rev=r.data.rev;this.saveLocal();return'ok'}if(r.status===409){this.conflictPending=true;this.saveLocal();return'conflict'}return'error'}catch(e){return'error'}},
  async submitRun(result){let payload={runId:result.runId,kills:result.kills,wave:result.wave,survivedSec:result.survivedSec,bossKills:result.bossKills,scrap:result.score,deathWave:result.deathWave,upgrades:result.upgrades,revived:result.revived};if(!await this.ensureGuest()){this.enqueue(payload);return'queued'}try{let r=await this.req('/v1/runs',{method:'POST',body:JSON.stringify(payload)});if(r.status===201)return'ok';if(r.status===409)return'dup';this.enqueue(payload);return'queued'}catch(e){this.enqueue(payload);return'queued'}},
- enqueue(payload){if(!this.queue.some(q=>q.runId===payload.runId))this.queue.push(payload);if(this.queue.length>20)this.queue=this.queue.slice(-20);this.saveLocal()},
+ enqueue(payload){if(AUTOTEST)return;if(!this.queue.some(q=>q.runId===payload.runId))this.queue.push(payload);if(this.queue.length>20)this.queue=this.queue.slice(-20);this.saveLocal()},
  async flushQueue(){if(!this.queue.length)return;if(!await this.ensureGuest())return;for(let q of[...this.queue]){try{let r=await this.req('/v1/runs',{method:'POST',body:JSON.stringify(q)});if(r.status===201||r.status===409)this.queue=this.queue.filter(x=>x.runId!==q.runId)}catch(e){break}}this.saveLocal()},
  async leaderboard(type){try{let r=await this.req('/v1/leaderboard?type='+type);if(r.status===200)return r.data.entries||[];return null}catch(e){return null}},
  async logout(){try{if(this.token)await this.req('/v1/logout',{method:'POST',body:'{}'})}catch(e){}this.token=null;this.user=null;this.expiresAt=0;this.rev=null;this.saveLocal()},
@@ -400,7 +403,7 @@ function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if
 // ============================================================
 // §8  界面工具
 // ============================================================
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1500)}
+function toast(msg){if(AUTOTEST)return;const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1500)}
 function showOverlay(html){overlay.innerHTML=html;overlay.style.display='flex'}
 function hideOverlay(){overlay.style.display='none'}
 function hud(on){topHud.style.display=on?'block':'none';$('hudActions').style.display=on?'flex':'none';bottomHint.style.display=on?'block':'none'}
@@ -662,12 +665,139 @@ function draw(){
 // lightweight background movement on title screens
 function idleBackdrop(){if(state==='playing')return;for(let s of stars){s.y+=s.z*.4;if(s.y>H){s.y=0;s.x=rand(0,W)}}}
 
+
+// ============================================================
+// §14 自动测试（最小版）：?autotest=N，不改数值与战斗逻辑
+// ============================================================
+// 入口：?autotest=20（默认 20，范围 1..500）。普通访问 AUTOTEST 为 false，
+// 上面的守卫全部是 no-op，游戏行为完全不变。测试用固定步长 1/60 秒直接
+// 调 update()，不调 draw()，不写 localStorage、不请求云端、不提交成绩。
+const AUTOTEST_Q=(()=>{try{let m=/(?:[?&])autotest(?:=([^&#]*))?/.exec(location.search||'');if(!m)return null;if(m[1]===undefined||m[1]==='')return 20;let n=parseInt(m[1],10);return Number.isFinite(n)?Math.max(1,Math.min(500,n)):20}catch(e){return null}})();
+if(AUTOTEST_Q!==null)AUTOTEST=true;
+const AT_STEP=1/60,AT_MAX_SEC=1800,AT_CHUNK=600;
+let atTotal=AUTOTEST_Q||20,atRuns=[],atIndex=0,atCapped=false,atSaveSnap=null,atSoundOn=true,atProgressEl=null;
+// 简易 AI：躲最近的子弹与自爆敌机，附近有能量球就去捡，否则回中下安全区
+function autotestAI(){
+  if(!player)return;
+  let px=player.x,py=player.y,tx=px,ty=py;
+  let threat=null,td=Infinity;
+  for(let b of enemyBullets){let d=(b.x-px)*(b.x-px)+(b.y-py)*(b.y-py);if(d<td){td=d;threat=b}}
+  let foe=null,fd=Infinity;
+  for(let e of enemies){if(e.dead)continue;let d=(e.x-px)*(e.x-px)+(e.y-py)*(e.y-py);if(d<fd){fd=d;foe=e}}
+  let orb=null,od=Infinity;
+  for(let o of orbs){if(o.dead)continue;let d=(o.x-px)*(o.x-px)+(o.y-py)*(o.y-py);if(d<od){od=d;orb=o}}
+  if(threat&&td<150*150){
+    // 子弹瞄着玩家打：沿子弹速度的垂直方向闪避（取远离子弹的那一侧）
+    let sp=Math.hypot(threat.vx,threat.vy)||1;
+    let nx=-threat.vy/sp,ny=threat.vx/sp;
+    if((px-threat.x)*nx+(py-threat.y)*ny<0){nx=-nx;ny=-ny}
+    tx=px+nx*100;ty=py+ny*100;
+  }else if(foe&&fd<(foe.type==='bomber'?170*170:80*80)){
+    let dx=px-foe.x,dy=py-foe.y,len=Math.hypot(dx,dy)||1;
+    tx=px+dx/len*110;ty=py+dy/len*110;
+  }else if(orb&&od<320*320){
+    tx=orb.x;ty=orb.y;
+  }else{
+    tx=W/2;ty=H-260;
+  }
+  player.targetX=clamp(tx,25,W-25);
+  player.targetY=clamp(ty,95,H-55);
+}
+function autotestBoot(){
+  atSaveSnap=structuredClone(save);
+  atSoundOn=soundOn;soundOn=false;musicOn=false;stopMusic();
+  document.body.classList.add('autotest');
+  atProgressEl=document.createElement('div');
+  atProgressEl.id='atProgress';
+  atProgressEl.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;background:#0b1a30;color:#bfe6ff;font:12px/1.6 monospace;padding:8px 14px;border:1px solid #2a4a6b;border-radius:8px;white-space:pre;text-align:center';
+  atProgressEl.textContent='自动测试准备中…';
+  document.body.appendChild(atProgressEl);
+  atRuns=[];atIndex=0;atCapped=false;
+  startRun();
+  setTimeout(autotestChunk,0);
+}
+function autotestFinishRun(capped){
+  atRuns.push({survived:Math.floor(elapsed),wave:wave,kills:kills,deathWave:wave,capped:!!capped,upgrades:Object.assign({},eggState.upgradeCounts),coreCards:[...eggState.coreCards]});
+  atIndex++;
+}
+function autotestChunk(){
+  let steps=0;
+  while(steps<AT_CHUNK){
+    if(state==='gameover'){
+      autotestFinishRun(atCapped);atCapped=false;
+      if(atIndex>=atTotal){autotestDone();return;}
+      startRun();
+      continue;
+    }
+    if(state==='levelup'){
+      if(upgradeChoices.length)chooseUpgrade(Math.floor(Math.random()*upgradeChoices.length));
+      else{pendingLevels=0;state='playing';hideOverlay();}
+      continue;
+    }
+    if(state!=='playing'){startRun();continue;}
+    if(elapsed>=AT_MAX_SEC){atCapped=true;endRun(true);continue;}
+    autotestAI();
+    update(AT_STEP);
+    steps++;
+  }
+  if(atProgressEl)atProgressEl.textContent='自动测试进行中：'+atIndex+'/'+atTotal+' 局 · 当前第 '+wave+' 波 · 已存活 '+Math.floor(elapsed)+' 秒';
+  setTimeout(autotestChunk,0);
+}
+function autotestReport(){
+  let n=atRuns.length;
+  let surv=atRuns.map(r=>r.survived);
+  let avgS=surv.reduce((a,b)=>a+b,0)/n;
+  let maxS=Math.max.apply(null,surv),minS=Math.min.apply(null,surv);
+  let avgW=atRuns.reduce((a,r)=>a+r.wave,0)/n;
+  let deathDist={};
+  for(let r of atRuns)deathDist[r.deathWave]=(deathDist[r.deathWave]||0)+1;
+  let upCounts={};
+  for(let r of atRuns)for(let id in r.upgrades)upCounts[id]=(upCounts[id]||0)+r.upgrades[id];
+  let cappedN=atRuns.filter(r=>r.capped).length;
+  let allCards=upgradePool.concat(corePool);
+  let nameOf=id=>{let u=allCards.find(x=>x.id===id);return u?cardName(u):id};
+  let lines=[];
+  lines.push('SKYBREAK 自动测试（'+n+' 局）');
+  lines.push('平均存活：'+avgS.toFixed(1)+' 秒，最长 '+maxS+' 秒，最短 '+minS+' 秒');
+  lines.push('平均到达波次：'+avgW.toFixed(1));
+  lines.push('死亡波次分布：');
+  let dwKeys=Object.keys(deathDist).map(Number).sort((a,b)=>a-b);
+  for(let w of dwKeys)lines.push('  第 '+w+' 波：'+deathDist[w]+' 局');
+  lines.push('各升级被选次数：');
+  let upKeys=Object.keys(upCounts).sort((a,b)=>upCounts[b]-upCounts[a]);
+  for(let id of upKeys)lines.push('  '+nameOf(id)+'：'+upCounts[id]+' 次');
+  if(cappedN>0)lines.push('（其中 '+cappedN+' 局达到 30 分钟上限，未阵亡）');
+  return lines.join('\n');
+}
+function autotestCopy(text,btn){
+  let done=()=>{if(btn){btn.textContent='已复制';setTimeout(()=>{btn.textContent='复制结果'},1500)}};
+  let fallback=()=>{try{let ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done()}catch(e){if(btn)btn.textContent='复制失败，请手动复制'}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);
+  else fallback();
+}
+function autotestDone(){
+  let text=autotestReport();
+  save=atSaveSnap;
+  soundOn=atSoundOn;musicOn=atSoundOn;
+  if(atProgressEl){atProgressEl.remove();atProgressEl=null;}
+  // 先让已发起的异步云端调用跑完（此时 AUTOTEST 仍为 true，守卫会拦住写操作），
+  // 再恢复正常模式并显示报表，避免回调在 AUTOTEST=false 后写入。
+  setTimeout(()=>{
+    AUTOTEST=false;
+    document.body.classList.remove('autotest');
+    let html=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+    showOverlay(`<div class="panel"><div class="sectionTitle"><span>🧪　自动测试完成</span></div><div class="tip" style="text-align:left;line-height:1.9;font-family:monospace;white-space:pre-wrap">${html}</div><button class="primary" id="atCopyBtn" style="margin-top:12px">复制结果</button><button class="ghost" id="atHomeBtn" style="margin-top:9px">返回主界面</button></div>`);
+    $('atCopyBtn').onclick=()=>autotestCopy(text,$('atCopyBtn'));
+    $('atHomeBtn').onclick=()=>menu();
+  },0);
+}
+
 // ============================================================
 // §13 启动
 // ============================================================
 for(let i=0;i<110;i++)stars.push({x:rand(0,W),y:rand(0,H),z:rand(.35,1.8),s:rand(.7,2.2),a:rand(.18,.85)});
 // single render loop: prevents accidental double-update/double-draw bugs after future edits
-menu();requestAnimationFrame(function frame(t){if(!last)last=t;let d=(t-last)/1000;last=t;if(state==='playing')update(d);else idleBackdrop();draw();requestAnimationFrame(frame)});
+if(AUTOTEST)autotestBoot();else menu();requestAnimationFrame(function frame(t){if(AUTOTEST){last=t;requestAnimationFrame(frame);return;}if(!last)last=t;let d=(t-last)/1000;last=t;if(state==='playing')update(d);else idleBackdrop();draw();requestAnimationFrame(frame)});
 
 })();
 </script>
