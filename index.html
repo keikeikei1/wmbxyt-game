@@ -1146,7 +1146,7 @@ function autotestDone(){
 // ============================================================
 for(let i=0;i<110;i++)stars.push({x:rand(0,W),y:rand(0,H),z:rand(.35,1.8),s:rand(.7,2.2),a:rand(.18,.85)});
 // single render loop: prevents accidental double-update/double-draw bugs after future edits
-if(AUTOTEST)autotestBoot();else menu();requestAnimationFrame(function frame(t){if(AUTOTEST){last=t;requestAnimationFrame(frame);return;}if(!last)last=t;let d=(t-last)/1000;last=t;if(state==='playing')update(d);else idleBackdrop();draw();requestAnimationFrame(frame)});
+if(AUTOTEST)autotestBoot();else menu();requestAnimationFrame(function frame(t){if(AUTOTEST){last=t;requestAnimationFrame(frame);return;}if(!last)last=t;let d=(t-last)/1000;last=t;try{if(state==='playing')update(d);else idleBackdrop();draw()}catch(e){console.error('frame error',e)}requestAnimationFrame(frame)});
 
 })();
 </script>
