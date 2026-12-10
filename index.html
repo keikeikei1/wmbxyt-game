@@ -839,7 +839,7 @@ function update(delta){hitSfxClock=Math.max(0,hitSfxClock-delta);dt=Math.min(del
  for(let o of orbs){o.phase+=dt*3;let d2=dist2(o,p),mag=p.magnet+(o.type==='heal'?20:0);if(d2<mag*mag){let d=Math.sqrt(d2)||1;o.vx+=(p.x-o.x)/d*430*dt;o.vy+=(p.y-o.y)/d*430*dt}else{o.vy=Math.min((o.vy||0)+185*dt,300)}o.x+=o.vx*dt;o.y+=o.vy*dt;o.vx*=Math.pow(.58,dt);o.vy*=Math.pow(.995,dt);if(d2<26*26){o.dead=true;if(o.type==='heal'){p.hp=Math.min(p.maxHp,p.hp+22);floatText(p.x,p.y-45,'+22 HP','#58D854')}else if(o.type==='revive'){if(p.reviveUsed){runScore+=10;floatText(p.x,p.y-45,'+10','#F8D800')}else{p.hasRevive=true;floatText(p.x,p.y-45,'获得复活道具','#58D854');toast('获得复活道具 · 死亡时自动复活一次')}updateHud()}else if(o.type==='bomb'){if(p.bombs>=CONFIG.BOMB.max){runScore+=10;floatText(p.x,p.y-45,'+10','#F8D800')}else{p.bombs++;floatText(p.x,p.y-45,'获得炸弹','#F87808');toast('获得炸弹 · 按 B 或点右下角按钮使用')}updateHud()}else{gainXp(o.value);beep(1000,.035,'sine',.009)}}}orbs=orbs.filter(o=>!o.dead&&o.y<H+40);
  for(let a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vx*=Math.pow(.08,dt);a.vy*=Math.pow(.08,dt);a.life-=dt}particles=particles.filter(a=>a.life>0);for(let a of rings){a.r+=(a.maxR-a.r)*Math.min(1,dt*9);a.life-=dt}rings=rings.filter(a=>a.life>0);for(let a of chainFx){a.life-=dt}chainFx=chainFx.filter(a=>a.life>0);for(let a of beams){a.life-=dt}beams=beams.filter(a=>a.life>0);
  for(let a of floating){a.y-=30*dt;a.life-=dt}floating=floating.filter(a=>a.life>0);
- shake=Math.max(0,shake-dt*25);flash=Math.max(0,flash-dt);if(boss)boss.flash=Math.max(0,(boss.flash||0)-dt);if(performance.now()-lastHud>100){updateHud();lastHud=performance.now()}
+ shake=Math.max(0,shake-dt*30);flash=Math.max(0,flash-dt);if(boss)boss.flash=Math.max(0,(boss.flash||0)-dt);if(performance.now()-lastHud>100){updateHud();lastHud=performance.now()}
 }
 
 // ============================================================
@@ -1334,7 +1334,7 @@ function autotestDone(){
 // ============================================================
 for(let i=0;i<110;i++)stars.push({x:rand(0,W),y:rand(0,H),z:rand(.35,1.8),s:rand(.7,2.2),a:rand(.18,.85)});
 // single render loop: prevents accidental double-update/double-draw bugs after future edits
-if(AUTOTEST)autotestBoot();else menu();requestAnimationFrame(function frame(t){if(AUTOTEST){last=t;requestAnimationFrame(frame);return;}if(!last)last=t;let d=(t-last)/1000;last=t;try{if(state==='playing')update(d);else idleBackdrop();draw()}catch(e){console.error('frame error',e)}requestAnimationFrame(frame)});
+if(AUTOTEST)autotestBoot();else menu();requestAnimationFrame(function frame(t){if(AUTOTEST){last=t;requestAnimationFrame(frame);return;}if(!last)last=t;let d=(t-last)/1000;last=t;try{if(state==='playing')update(d);else{idleBackdrop();shake=Math.max(0,shake-d*30);flash=Math.max(0,flash-d);}draw()}catch(e){console.error('frame error',e)}requestAnimationFrame(frame)});
 
 })();
 </script>
