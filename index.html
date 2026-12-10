@@ -39,7 +39,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;}
 #xpFill{height:100%;width:0;background:linear-gradient(90deg,#3CBCFC,#B8B8F8);box-shadow:0 0 10px #3CBCFC}
 #hudActions{position:absolute;top:calc(env(safe-area-inset-top,8px) + 88px);right:14px;display:flex;gap:7px;pointer-events:auto}
 .hudBtn{width:34px;height:34px;border-radius:11px;background:#0000BCd9;border:1px solid #6888FC66;color:#A4E4FC;font-size:14px;backdrop-filter:blur(8px)}
-#bombBtn{width:48px;font-size:13px}
+#bombBtn{position:absolute;z-index:3;right:14px;bottom:calc(env(safe-area-inset-bottom,8px) + 16px);width:56px;height:56px;font-size:20px}
 #bombBtn:disabled{opacity:.45}
 #bossHud{display:none;margin-top:9px;text-align:center}
 #bossHud strong{font-size:10px;letter-spacing:2px;color:#F85898}
@@ -155,7 +155,7 @@ h1{font-family:Impact,"Arial Black",ui-monospace,"SFMono-Regular",Menlo,Consolas
 #bottomHint{color:#BCBCBC;font-family:inherit;text-shadow:2px 2px #000;}
 
 /* 自动测试：遮罩/HUD/提示不显示（DOM 仍在，升级与结算的按钮绑定不会报空） */
-body.autotest #overlay,body.autotest #topHud,body.autotest #hudActions,body.autotest #bottomHint,body.autotest #toast,body.autotest #bossIntro{display:none!important}
+body.autotest #overlay,body.autotest #topHud,body.autotest #hudActions,body.autotest #bombBtn,body.autotest #bottomHint,body.autotest #toast,body.autotest #bossIntro{display:none!important}
 </style>
 </head>
 <body>
@@ -177,7 +177,8 @@ body.autotest #overlay,body.autotest #topHud,body.autotest #hudActions,body.auto
    <div id="bossHud"><strong id="bossName">DREADNOUGHT · BOSS</strong><div id="bossBar"><div id="bossFill"></div></div></div>
    <div id="bossIntro"></div>
   </div>
-  <div id="hudActions"><button class="hudBtn" id="soundBtn" aria-label="声音开关">♫</button><button class="hudBtn" id="pauseBtn" aria-label="暂停">Ⅱ</button><button class="hudBtn" id="bombBtn" aria-label="炸弹">💣×1</button></div>
+  <div id="hudActions"><button class="hudBtn" id="soundBtn" aria-label="声音开关">♫</button><button class="hudBtn" id="pauseBtn" aria-label="暂停">Ⅱ</button></div>
+  <button class="hudBtn" id="bombBtn" aria-label="炸弹">💣×1</button>
   <div id="bottomHint">DRAG TO MOVE · AUTO FIRE</div>
   <div id="toast"></div>
   <div id="overlay"></div>
@@ -237,7 +238,7 @@ const CONFIG={
  ELITE:{chance:.08,hpMult:2,ptsMult:3},
  REVIVE:{bruteChance:.01,eliteChance:.03,healPct:.5,invulnSec:2},
  // 炸弹（雷电借鉴）：开局 1 颗，上限 2 颗；清屏保命
- BOMB:{start:1,max:2,dropNormal:.02,dropElite:.05,enemyDmg:60,bossDmg:200},
+ BOMB:{start:1,max:2,dropNormal:.005,dropElite:.02,enemyDmg:60,bossDmg:200},
  // 追踪飞弹（雷电副武器借鉴）：独立追踪武器，伤害按主炮缩放；首张 2 枚，每多一张 +1 枚，上限 5 枚
  MISSILE:{interval:1.5,count:2,maxCount:5,dmgMult:.75,speed:480,turn:3.4,life:2.5},
  ZONE:{interval:3.5,radius:48,warnSec:1.2,damage:20},
@@ -697,7 +698,7 @@ function update(delta){hitSfxClock=Math.max(0,hitSfxClock-delta);dt=Math.min(del
  for(let b of enemyBullets){let d2=(b.x-p.x)**2+(b.y-p.y)**2,hr=b.r+17;if(d2<hr*hr){b.dead=true;damagePlayer(b.damage,'bullet')}else if(!b.grazed&&d2<(hr+12)*(hr+12)){b.grazed=true;runScore+=5;addParticle(b.x,b.y,'#A4E4FC',2,60)}}enemyBullets=enemyBullets.filter(b=>!b.dead);for(let z of zones){z.t+=dt;if(z.t>=z.duration){if((player.x-z.x)**2+(player.y-z.y)**2<z.r*z.r)damagePlayer(z.damage,'boss');addParticle(z.x,z.y,'#F83800',18,200);z.dead=true}}zones=zones.filter(z=>!z.dead);
  for(let e of enemies){if((e.x-p.x)**2+(e.y-p.y)**2<(e.r+17)**2){e.dead=true;damagePlayer(e.damage+8,e.type==='bomber'?'selfdestruct':'collision');addParticle(e.x,e.y,'#F85898',12,150)}}enemies=enemies.filter(e=>!e.dead&&e.y<H+80);
  if(boss&&Math.abs(boss.x-p.x)<boss.r*.72&&Math.abs(boss.y-p.y)<boss.r*.65)damagePlayer(28,'boss');
- for(let o of orbs){o.phase+=dt*3;let d2=dist2(o,p),mag=p.magnet+(o.type==='heal'?20:0);if(d2<mag*mag){let d=Math.sqrt(d2)||1;o.vx+=(p.x-o.x)/d*430*dt;o.vy+=(p.y-o.y)/d*430*dt}else{o.vy=Math.min((o.vy||0)+185*dt,300)}o.x+=o.vx*dt;o.y+=o.vy*dt;o.vx*=Math.pow(.58,dt);o.vy*=Math.pow(.995,dt);if(d2<26*26){o.dead=true;if(o.type==='heal'){p.hp=Math.min(p.maxHp,p.hp+22);floatText(p.x,p.y-45,'+22 HP','#58D854')}else if(o.type==='revive'){if(p.reviveUsed){runScore+=10;floatText(p.x,p.y-45,'+10','#F8D800')}else{p.hasRevive=true;floatText(p.x,p.y-45,'获得复活道具','#58D854');toast('获得复活道具 · 死亡时自动复活一次')}updateHud()}else if(o.type==='bomb'){if(p.bombs>=CONFIG.BOMB.max){runScore+=10;floatText(p.x,p.y-45,'+10','#F8D800')}else{p.bombs++;floatText(p.x,p.y-45,'获得炸弹','#F87808');toast('获得炸弹 · 按 B 或点右上角按钮使用')}updateHud()}else{gainXp(o.value);beep(1000,.035,'sine',.009)}}}orbs=orbs.filter(o=>!o.dead&&o.y<H+40);
+ for(let o of orbs){o.phase+=dt*3;let d2=dist2(o,p),mag=p.magnet+(o.type==='heal'?20:0);if(d2<mag*mag){let d=Math.sqrt(d2)||1;o.vx+=(p.x-o.x)/d*430*dt;o.vy+=(p.y-o.y)/d*430*dt}else{o.vy=Math.min((o.vy||0)+185*dt,300)}o.x+=o.vx*dt;o.y+=o.vy*dt;o.vx*=Math.pow(.58,dt);o.vy*=Math.pow(.995,dt);if(d2<26*26){o.dead=true;if(o.type==='heal'){p.hp=Math.min(p.maxHp,p.hp+22);floatText(p.x,p.y-45,'+22 HP','#58D854')}else if(o.type==='revive'){if(p.reviveUsed){runScore+=10;floatText(p.x,p.y-45,'+10','#F8D800')}else{p.hasRevive=true;floatText(p.x,p.y-45,'获得复活道具','#58D854');toast('获得复活道具 · 死亡时自动复活一次')}updateHud()}else if(o.type==='bomb'){if(p.bombs>=CONFIG.BOMB.max){runScore+=10;floatText(p.x,p.y-45,'+10','#F8D800')}else{p.bombs++;floatText(p.x,p.y-45,'获得炸弹','#F87808');toast('获得炸弹 · 按 B 或点右下角按钮使用')}updateHud()}else{gainXp(o.value);beep(1000,.035,'sine',.009)}}}orbs=orbs.filter(o=>!o.dead&&o.y<H+40);
  for(let a of particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vx*=Math.pow(.08,dt);a.vy*=Math.pow(.08,dt);a.life-=dt}particles=particles.filter(a=>a.life>0);for(let a of rings){a.r+=(a.maxR-a.r)*Math.min(1,dt*9);a.life-=dt}rings=rings.filter(a=>a.life>0);for(let a of chainFx){a.life-=dt}chainFx=chainFx.filter(a=>a.life>0);for(let a of beams){a.life-=dt}beams=beams.filter(a=>a.life>0);
  for(let a of floating){a.y-=30*dt;a.life-=dt}floating=floating.filter(a=>a.life>0);
  shake=Math.max(0,shake-dt*25);flash=Math.max(0,flash-dt);if(boss)boss.flash=Math.max(0,(boss.flash||0)-dt);if(performance.now()-lastHud>100){updateHud();lastHud=performance.now()}
