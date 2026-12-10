@@ -364,31 +364,161 @@ function cardName(u){return u.nameKey?t(u.nameKey):u.name}
 function cardDesc(u){return u.descKey?t(u.descKey):u.desc}
 const PIXEL_SPRITES={
  player:[
-  '.......A.......','.......A.......','......AKA......','......KLK......','.....KLLLK.....','....KLLLLLK....','...KLLLLLLLK...','..KLLLCCCLLLK..','.KLLLCCCCCLLLK.','KLLLLLCCCLLLLLK','..KLLLCCCLLLK..','...KLLLKKLLK...','....KKLLLKK....','.....KKKKK.....','.....R...R.....','.....R...R.....','......A.A......'
+  '.......A.......',
+  '.......A.......',
+  '......AKA......',
+  '......KLK......',
+  '.....KLLLK.....',
+  '....KLLCLLK....',
+  '...KLLCCCLLK...',
+  '..KLLLCCCLLLK..',
+  '.WLLLLCCCLLLLW.',
+  'WLLLLLCCCLLLLLW',
+  '.KLLLLCCCLLLLK.',
+  '..KLLLKKKLLLK..',
+  '...KKLLLLLKK...',
+  '....KKKKKKK....',
+  '....R.....R....',
+  '....R.....R....',
+  '.....A...A.....'
  ],
  scout:[
-  '....KKKKK....','...KRRRRRK...','..KRRYYYRRK..','.KRRRYYYRRRK.','KKRRRRRRRRRKK','KRRKKRRRRKKRRK','..KKRRRRRKK...','...KRRRRRK....','....KRRRK.....','.....KKK......','.....K.K......'
+  '......KK......',
+  '.....KRRK.....',
+  '....KRRYRK....',
+  '...KRRYYYRK...',
+  '..KRRRRRRRK...',
+  '.KRRRRRRRRRK..',
+  'KKRRRRRRRRRKK.',
+  '..KRRRRRRRK...',
+  '...KRRRRRK....',
+  '....KRRRK.....',
+  '......K.......'
  ],
  weaver:[
-  '.......KK.......','......KPPK......','.....KPPPPK.....','KKKKKPPPPPPKKKKK','KPPPPPPPPPPPPPPK','..KPPKKPPKKPPK..','...KPPPPPPPPK...','....KPPPPPPK....','.....KPPPPK.....','......KPPK......','.......KK.......','......K..K......','.....K....K.....'
+  '.......KK.......',
+  '......KPPK......',
+  '.....KPPPPK.....',
+  '....KPPPPPPK....',
+  '...KPPPPPPPPK...',
+  'KKKPPPPPPPPPPKKK',
+  'KPPPPBBBBBBPPPPK',
+  '.KPPBBBBBBBBPPK.',
+  '..KPPBBBBBBPPK..',
+  '...KPPBBBBPPK...',
+  '....KPPPPPPK....',
+  '.....KPPPK......',
+  '......K..K......'
  ],
  brute:[
-  '.......KKK.......','.....KKOOOKK.....','...KKOOOOOOOKK...','..KOOOOOOOOOOOK..','KKOOOOOOOOOOOOOKK','KOOOKKOOOOOKKOOOK','KOOOKKOOOOOKKOOOK','KOOOOOOOOOOOOOOOK','KKOOOOOOOOOOOOOKK','..KOOOOOOOOOOOK..','...KKOOOOOOOKK...','.....KKOOOKK.....','.......KKK.......','......K...K......','.....KK...KK.....'
+  '.......KKK.......',
+  '.....KKOOOKK.....',
+  '...KKOOOOOOOKK...',
+  '..KOOOOOOOOOOOK..',
+  '.KOOODDOOOODDOOK.',
+  '.KOOOOOOOOOOOOOK.',
+  'KOOOOOOOOOOOOOOOK',
+  'KOOOOKOOOOOKOOOOK',
+  'KOOOOKOOOOOKOOOOK',
+  'KOOOOOOOOOOOOOOOK',
+  'KOOOODDOOOODDOOOK',
+  '..KOOOOOOOOOOOK..',
+  '...KKOOOOOOOKK...',
+  '.....KKOOOKK.....',
+  '......K...K......'
  ],
  sniper:[
-  '......KKK......','.....KTTTK.....','....KTTTTTK....','...KTTKKKTTK...','.KKKTTKKKTTKKK.','..KTTTTTTTTTK...' ,'...KKTTTTTKK....','.....KTTTK......','.....KTTTK......','....KTTTTTK.....','...KK.....KK....','..K.........K...'
+  '.......KK.......',
+  '......KTTK......',
+  '......KTTK......',
+  '.....KTTTK......',
+  '.....KTWTK......',
+  '....KTTTTTK.....',
+  '...KTTTTTTTK....',
+  '..KTTTTTTTTTK...',
+  '...KKTTTTTKK....',
+  '.....KTTTK......',
+  '......KTTK......',
+  '....KK....KK....'
  ],
  splitter:[
-  '....KKKKK....','...KGGGGGK...','..KGGGGGGGK..','.KGGGGKGGGGK.','KGGGGGKGGGGGK','.KGGGGKGGGGK.','..KGGGGGGGK..','...KGGGGGK...','....KKKKK....','.....K.K.....'
+  '....KKKKK....',
+  '...KGGGGGK...',
+  '..KGGDDDGGK..',
+  '.KGGDWWWDGGK.',
+  'KGGGDWWWDGGGK',
+  '.KGGDWWWDGGK.',
+  '..KGGDDDGGK..',
+  '...KGGGGGK...',
+  '....KKKKK....',
+  '.....K.K.....'
  ],
  charger:[
-  '.....K.....','....KDK....','...KDDDK...','..KDDDDDK..','.KDDDDDDDK.','KDDDDDDDDDK','...KDDDK...','....KDK....','.....K.....'
+  '.....K.....',
+  '....KDK....',
+  '....KDK....',
+  '...KDDDK...',
+  '..KDDDDDK..',
+  '.KDDDDDDDK.',
+  '..KDDDDDK..',
+  '...KDDDK...',
+  '....KYK....'
  ],
  mini:[
-  '..KKK..','.KYYYK.','KYYYYYK','.KYYYK.','..KKK..'
+  '...K...',
+  '..KYK..',
+  '.KYYYK.',
+  'KYYYYYK',
+  '..KYK..'
+ ],
+ bomber:[
+  '.......KKK.......',
+  '......KOOOK......',
+  '.....KOOOOOK.....',
+  '....KOOOOOOOK....',
+  '..KOOOOOOOOOOOK..',
+  'KOOOOOOOOOOOOOOOK',
+  'KOOOOKOOOOOKOOOOK',
+  'KOOOOOOOOOOOOOOOK',
+  '.KOOOOOOOOOOOOOK.',
+  '..KOOOOOOOOOOOK..',
+  '....KOOOOOOOK....',
+  '......KOOOK......',
+  '.....DD...DD.....',
+  '.....DD...DD.....',
+  '......D...D......'
+ ],
+ repair:[
+  '.......KK.......',
+  '......KPPK......',
+  '......KPPK......',
+  '....KPPPPPPK....',
+  '...KPPPPPPPPK...',
+  '..KPPPPWPPPPPK..',
+  'KPPPPPWWWWPPPPPK',
+  '..KPPPPWPPPPPK..',
+  '...KPPPPPPPPK...',
+  '....KPPPPPPK....',
+  '......KPPK......',
+  '......KPPK......',
+  '.......KK.......'
  ],
  boss:[
-  '.............YYY.............','............YKKKY............','....KK....KKKYYYKKK....KK....','...KRRKKKKRRRRRRRRRKKKKRRK...','..KRRRRRRRRRRRRRRRRRRRRRRRK..','.KRRRRKKKKRRRYYYRRRKKKKRRRRK.','KKRRRRKCCKRRRYYYRRRKCCKRRRRKK','KKRRRRKCCKRRRRRRRRRKCCKRRRRKK','KKRRRRRKKKRRRRRRRRRKKKRRRRRKK','..KKRRRRRRRRRKKKRRRRRRRRRKK..','...KKKKRRRRRRRRRRRRRRRRKKKK...','......KKRRRRRRRRRRRRRKK......','.......KKKRRRRRRRRRKKK.......','.........KKKRRRRRKKK.........','..........KKKRRRKKK..........'
+  '..............WYW.............',
+  '.............WKKKW............',
+  '....KK....KKKWYWKKK....KK.....',
+  '...KRRKDDKRRRRRRRRRRKDDKRRK...',
+  '..KRRRRRRRRRRRRRRRRRRRRRRRRK..',
+  '.KRRRRKKKKRRRWYWRRRKKKKRRRRK..',
+  'KKRRRRKCCKRRRWYWRRRKCCKRRRRKKK',
+  'KKRRRRKCCKRRRRRRRRRKCCKRRRRKKK',
+  'KKRRRRRKKKRRRDDDRRRKKKRRRRRKKK',
+  '..KKRRRRRRRRRKKKRRRRRRRRRKK...',
+  '...KKKKRRRRRRRRRRRRRRRRKKKK...',
+  '......KKRRRRRRRRRRRRRRKK......',
+  '.......KKKRRRRRRRRRRKKK.......',
+  '.........KKKRRRRRRKKK.........',
+  '..........KKKRRRRKKK..........'
  ],
  bossCarrier:[
   '...............VVV...............',
@@ -397,11 +527,11 @@ const PIXEL_SPRITES={
   '...KVVK..KVVVVVVVVVVVVVK..KVVK...',
   '..KVVVVKKVVVVVVVVVVVVVVVKKVVVVK..',
   '.KVVVVVVVVVVYYYVVVYYYVVVVVVVVVVK.',
-  'KVVVVVVVVVVYYYYYYYYYYYVVVVVVVVVVK',
-  'KVVVVKYYKVVVVVVVVVVVVVVVKYYKVVVVK',
-  'KVVVVKYYKVVVVVVVVVVVVVVVKYYKVVVVK',
-  '..KVVVVVVVVVVVVVVVVVVVVVVVVVVVK..',
-  '...KKVVVVVVVVVVVVVVVVVVVVVVVKK...',
+  'KVVVVVVVVVVVYYYYYYYYYVVVVVVVVVVVK',
+  'KVVVVVKYYKVVVVDDDDDVVVVKYYKVVVVVK',
+  'KVVVVVKYYKVVVVDDDDDVVVVKYYKVVVVVK',
+  '..KVVVVVVVVVVVDDDDDVVVVVVVVVVVK..',
+  '....KKVVVVVVVVVVVVVVVVVVVVVKK....',
   '......KKVVVVVVVVVVVVVVVVVKK......',
   '.......KKKVVVVVVVVVVVVVKKK.......',
   '.........KKKVVVVVVVVVKKK.........',
@@ -409,7 +539,7 @@ const PIXEL_SPRITES={
  ],
  bossHunter:[
   '...........Y...........',
-  '..........YYY..........',
+  '..........WYW..........',
   '.........DDDDD.........',
   '........DDDDDDD........',
   '.......DDDDDDDDD.......',
@@ -418,24 +548,24 @@ const PIXEL_SPRITES={
   '....DDDDDDDDDDDDDDD....',
   '...DDDDDDDDDDDDDDDDD...',
   '..KDDDDDDDDDDDDDDDDDK..',
-  '.KDDDDDDDDDDDDDDDDDDDK.',
+  '.KDDDDDDDWYWDDDDDDDDDK.',
   'KDDDDDDDKYYYYYKDDDDDDDK',
-  '.KDDDDDDDDDDDDDDDDDDDK.',
+  '.KDDDDDDDWYWDDDDDDDDDK.',
   '..KKDDDDDDDDDDDDDDDKK..',
   '....KKKDDDDDDDDDKKK....'
  ],
  bossFortress:[
-  '.............LLLLL.............',
-  '...........LLLLLLLLL...........',
+  '.............WWWWW.............',
+  '...........WLLLLLLLW...........',
   '.........LLLLLLLLLLLLL.........',
-  '.......LLLLLLLLLLLLLLLLL.......',
-  '.....LLLLLLLLLLLLLLLLLLLLL.....',
-  '...LLLLLLLLLLLLLLLLLLLLLLLLL...',
+  '.......LLDDDDDDDDDDDDDLL.......',
+  '.....LLDDDDDDDDDDDDDDDDDLL.....',
+  '...LLDDDDDDDDDDDDDDDDDDDDLL....',
   'LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL',
   'LLLLLLLLLLGGGGGGGGGGGLLLLLLLLLL',
   'LLLLLLLLLLGGGGGGGGGGGLLLLLLLLLL',
-  '...LLLLLLLLLLLLLLLLLLLLLLLLL...',
-  '.....LLLLLLLLLLLLLLLLLLLLL.....',
+  '...LLDDDDDDDDDDDDDDDDDDDDLL....',
+  '.....LLDDDDDDDDDDDDDDDDDLL.....',
   '......LLKLLLLLLLLLLLLLKLL......',
   '.........LLLLLLLLLLLLL.........',
   '..........LLLLLLLLLLL..........',
@@ -443,18 +573,24 @@ const PIXEL_SPRITES={
  ]
 };
 const PIXEL_COLORS={
- player:{K:'#000000',L:'#BCBCBC',C:'#3CBCFC',A:'#F8C800',R:'#F87808'},
+ player:{K:'#000000',L:'#BCBCBC',C:'#3CBCFC',A:'#F8C800',R:'#F87808',W:'#FCFCFC'},
  scout:{K:'#000000',R:'#F85898',Y:'#F8C800'},
- weaver:{K:'#000000',P:'#6888FC'},
- brute:{K:'#000000',O:'#F87808'},
- sniper:{K:'#000000',T:'#3CBCFC'},
- splitter:{K:'#000000',G:'#58D854'},
- charger:{K:'#000000',D:'#F83800'},
+ weaver:{K:'#000000',P:'#6888FC',B:'#3C5CE8'},
+ brute:{K:'#000000',O:'#F87808',D:'#B84800'},
+ sniper:{K:'#000000',T:'#3CBCFC',W:'#FCFCFC'},
+ splitter:{K:'#000000',G:'#58D854',D:'#2E9E2E',W:'#FCFCFC'},
+ charger:{K:'#000000',D:'#F83800',Y:'#F8C800'},
  mini:{K:'#000000',Y:'#F8C800'},
- boss:{K:'#000000',R:'#E40058',Y:'#F8C800',C:'#3CBCFC'},
- bossCarrier:{K:'#000000',V:'#B8B8F8',Y:'#F8C800'},
- bossHunter:{K:'#000000',D:'#F83800',Y:'#F8C800'},
- bossFortress:{K:'#000000',L:'#BCBCBC',G:'#58D854'}
+ bomber:{K:'#000000',O:'#F87808',D:'#B84800'},
+ repair:{K:'#000000',P:'#6888FC',W:'#FCFCFC'},
+ boss:{K:'#000000',R:'#E40058',Y:'#F8C800',C:'#3CBCFC',D:'#8A0035',W:'#FCFCFC'},
+ bossCarrier:{K:'#000000',V:'#B8B8F8',Y:'#F8C800',D:'#6A6AC8',W:'#FCFCFC'},
+ bossHunter:{K:'#000000',D:'#F83800',Y:'#F8C800',W:'#FCFCFC'},
+ bossFortress:{K:'#000000',L:'#BCBCBC',G:'#58D854',D:'#7C7C7C',W:'#FCFCFC'},
+ bossP2:{K:'#000000',R:'#F83800',Y:'#F8D800',C:'#F85898',D:'#5A0020',W:'#FCFCFC'},
+ bossCarrierP2:{K:'#000000',V:'#F85898',Y:'#F8D800',D:'#8A2A6A',W:'#FCFCFC'},
+ bossHunterP2:{K:'#000000',D:'#F83800',Y:'#F8D800',W:'#FCFCFC'},
+ bossFortressP2:{K:'#000000',L:'#F87808',G:'#F83800',D:'#5A3A2A',W:'#FCFCFC'}
 };
 
 // ============================================================
@@ -744,30 +880,61 @@ function drawPixelSprite(x,y,rows,palette,pixelSize){
  ctx.drawImage(cv,Math.round(x-w*pixelSize/2),Math.round(y-h*pixelSize/2));
 }
 function drawShip(x,y,scale=1,color='#A4E4FC',enemy=false,type='scout',flash=0){
- const key=enemy?(type==='brute'||type==='bomber'?'brute':type==='weaver'||type==='repair'?'weaver':type==='sniper'?'sniper':type==='splitter'?'splitter':type==='charger'?'charger':type==='mini'?'mini':'scout'):'player';
+ const key=enemy?(type==='brute'?'brute':type==='bomber'?'bomber':type==='weaver'?'weaver':type==='repair'?'repair':type==='sniper'?'sniper':type==='splitter'?'splitter':type==='charger'?'charger':type==='mini'?'mini':'scout'):'player';
  const px=Math.max(2,Math.round(3*scale));
  let palette=PIXEL_COLORS[key];
  if(flash>0){palette={...palette};for(const k of Object.keys(palette))palette[k]='#F8F8F8'}
  drawPixelSprite(Math.round(x),Math.round(y),PIXEL_SPRITES[key],palette,px);
  if(!enemy){
   // twin exhaust flicker, kept in the same hard-edged pixel palette
-  const flame= Math.floor(elapsed*18)%2?'#F8A800':'#F8B800';ctx.fillStyle=flame;
-  ctx.fillRect(Math.round(x-11),Math.round(y+27),6,Math.floor(4+Math.sin(elapsed*30)*2));
-  ctx.fillRect(Math.round(x+5),Math.round(y+27),6,Math.floor(4+Math.sin(elapsed*30+1)*2));
+  const fl1=5+Math.floor(Math.sin(elapsed*30)*2+Math.sin(elapsed*47)*1.5),fl2=5+Math.floor(Math.sin(elapsed*30+1)*2+Math.sin(elapsed*43)*1.5);
+  ctx.fillStyle=Math.floor(elapsed*18)%2?'#F8A800':'#F8B800';
+  ctx.fillRect(Math.round(x-11),Math.round(y+27),6,fl1);
+  ctx.fillRect(Math.round(x+5),Math.round(y+27),6,fl2);
+  ctx.fillStyle='#FCFCFC';
+  ctx.fillRect(Math.round(x-10),Math.round(y+27),4,Math.max(2,fl1-3));
+  ctx.fillRect(Math.round(x+6),Math.round(y+27),4,Math.max(2,fl2-3));
  }
 }
 function drawBoss(){
  if(!boss)return;const b=boss;
  let spr=b.variant==='carrier'?PIXEL_SPRITES.bossCarrier:b.variant==='hunter'?PIXEL_SPRITES.bossHunter:b.variant==='fortress'?PIXEL_SPRITES.bossFortress:PIXEL_SPRITES.boss;
- let pal=b.variant==='carrier'?PIXEL_COLORS.bossCarrier:b.variant==='hunter'?PIXEL_COLORS.bossHunter:b.variant==='fortress'?PIXEL_COLORS.bossFortress:PIXEL_COLORS.boss;
+ let pal=b.variant==='carrier'?(b.phase2?PIXEL_COLORS.bossCarrierP2:PIXEL_COLORS.bossCarrier):b.variant==='hunter'?(b.phase2?PIXEL_COLORS.bossHunterP2:PIXEL_COLORS.bossHunter):b.variant==='fortress'?(b.phase2?PIXEL_COLORS.bossFortressP2:PIXEL_COLORS.bossFortress):(b.phase2?PIXEL_COLORS.bossP2:PIXEL_COLORS.boss);
  if(b.flash>0){pal={...pal};for(const k of Object.keys(pal))pal[k]='#F8F8F8'}
  drawPixelSprite(Math.round(b.x),Math.round(b.y),spr,pal,4);
  if(b.phase2){ctx.strokeStyle='rgba(248,56,0,'+(0.35+0.25*Math.sin(elapsed*6))+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(Math.round(b.x),Math.round(b.y),b.r+14,0,Math.PI*2);ctx.stroke()}
- // bright armored turrets and a central reactor core
+ // engine glow at the rear (top edge of the 15-row sprite, 60px tall)
+ let eg=5+Math.floor(Math.sin(elapsed*30)*2+Math.sin(elapsed*41)*1.5);
+ ctx.fillStyle='#F87808';ctx.fillRect(Math.round(b.x-44),Math.round(b.y-30-eg),8,eg);ctx.fillRect(Math.round(b.x+36),Math.round(b.y-30-eg),8,eg);
+ ctx.fillStyle='#F8D800';ctx.fillRect(Math.round(b.x-42),Math.round(b.y-30-eg),4,Math.max(2,eg-2));ctx.fillRect(Math.round(b.x+38),Math.round(b.y-30-eg),4,Math.max(2,eg-2));
+ // armored turret bases with rotating barrels that sweep toward the player
  let hw=Math.max(...spr.map(r=>r.length))*2;
- ctx.fillStyle='#BCBCBC';ctx.fillRect(Math.round(b.x-hw+9),Math.round(b.y-2),12,8);ctx.fillRect(Math.round(b.x+hw-21),Math.round(b.y-2),12,8);
- if(wave>=18){ctx.fillRect(Math.round(b.x-hw+9),Math.round(b.y+14),12,8);ctx.fillRect(Math.round(b.x+hw-21),Math.round(b.y+14),12,8);}
- ctx.fillStyle=wave>=18?'#F83800':'#A4E4FC';ctx.fillRect(Math.round(b.x-5),Math.round(b.y+5),10,10);
+ let turrets=[[b.x-hw+15,b.y+2],[b.x+hw-15,b.y+2]];
+ if(wave>=18){turrets.push([b.x-hw+15,b.y+18],[b.x+hw-15,b.y+18])}
+ for(let t of turrets){
+  ctx.fillStyle='#BCBCBC';ctx.fillRect(Math.round(t[0]-6),Math.round(t[1]-4),12,8);
+  ctx.fillStyle='#7C7C7C';ctx.fillRect(Math.round(t[0]-6),Math.round(t[1]+4),12,2);
+  let ang=Math.PI/2+Math.sin(elapsed*1.3+(t[0]<b.x?0:Math.PI))*.45;
+  let bx=Math.cos(ang),by=Math.sin(ang);
+  ctx.strokeStyle='#BCBCFC';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(Math.round(t[0]),Math.round(t[1]));ctx.lineTo(Math.round(t[0]+bx*20),Math.round(t[1]+by*20));ctx.stroke();
+  ctx.fillStyle='#F83800';ctx.fillRect(Math.round(t[0]+bx*20)-2,Math.round(t[1]+by*20)-2,4,4);
+ }
+ // pulsing reactor core (weak point) — red-hot and faster in phase 2
+ let pulse=b.phase2?Math.sin(elapsed*10):Math.sin(elapsed*5);
+ let coreCol=b.phase2?'#F83800':(wave>=18?'#F83800':'#A4E4FC');
+ let cs=10+Math.round(pulse*2);
+ ctx.fillStyle='#000000';ctx.fillRect(Math.round(b.x-cs/2-1),Math.round(b.y+5-cs/2-1),cs+2,cs+2);
+ ctx.fillStyle=coreCol;ctx.fillRect(Math.round(b.x-cs/2),Math.round(b.y+5-cs/2),cs,cs);
+ ctx.fillStyle='#FCFCFC';ctx.fillRect(Math.round(b.x-2),Math.round(b.y+3),4,4);
+ ctx.strokeStyle=coreCol;ctx.globalAlpha=.5+.3*pulse;ctx.lineWidth=2;ctx.beginPath();ctx.arc(Math.round(b.x),Math.round(b.y+5),Math.round(12+pulse*3),0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+ // phase 2: damage sparks flickering off the hull
+ if(b.phase2){
+  for(let i=0;i<3;i++){
+   if(Math.floor(elapsed*8+i*3)%3!==0)continue;
+   let sx=Math.round(b.x+Math.sin(elapsed*3+i*2.1)*hw*.6),sy=Math.round(b.y+Math.cos(elapsed*2.3+i*1.7)*24);
+   ctx.fillStyle=i%2?'#F8D800':'#F87808';ctx.fillRect(sx-2,sy-2,4,4);
+  }
+ }
 }
 function drawBossFx(){
  if(!boss)return;let b=boss,a=b.afx;if(!a)return;
